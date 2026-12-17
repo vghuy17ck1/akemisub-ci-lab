@@ -1,6 +1,6 @@
-// Lab only, for the probe-vjs branch. Variant B: a plain <video> with plain hls.js, wrapped by an
+// Lab only, for the probe-vjs branch. Variant b1, a cut of B (the overlay with no src: the engine is made and nothing is selected). B is: a plain <video> with plain hls.js, wrapped by an
 // <akemisub-overlay> that shows an ASS track and has a placeholder track as its native fallback,
-// five rounds in one page.
+// three rounds in one page.
 import '@akemisub/element/define';
 import type { AkemiSubOverlay } from '@akemisub/element';
 import Hls from 'hls.js';
@@ -11,9 +11,6 @@ import {
   cleanup,
   lato,
   releaseVideo,
-  SYNC_SCRIPT,
-  seekTo,
-  settle,
   tracker,
 } from '../src/video-fixture.ts';
 
@@ -22,7 +19,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b1.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -68,35 +65,22 @@ async function onePlayer(round: number): Promise<void> {
   hls.attachMedia(video);
   await loaded(video);
   await step(`round ${round}: loaded`);
-  const url = URL.createObjectURL(new Blob([SYNC_SCRIPT]));
-  overlay.src = url;
-  overlay.type = 'ass';
   while (!overlay.subtitleEngine) await sleep(20);
   const engine = overlay.subtitleEngine;
-  const track = [...video.textTracks].find((t) => t.label === 'Probe ASS');
-  if (track) {
-    track.mode = 'showing';
-    engine.setNativeFallbackTrack(track);
-  }
-  await step(`round ${round}: engine ready, track ${track ? 'found' : 'missing'}`);
-  await seekTo(video, 0.75);
-  await settle(engine);
-  await step(`round ${round}: ASS drawn, ${engine.stats().activeEvents} active`);
+  await step(`round ${round}: engine ready, no src`);
   await video.play().catch(() => {});
   await sleep(800);
   await step(`round ${round}: played to ${video.currentTime.toFixed(2)}`);
-  overlay.src = undefined;
   hls.destroy();
   container.remove();
   await expect.poll(() => overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
   releaseVideo(video);
-  URL.revokeObjectURL(url);
   cleanup();
   await step(`round ${round}: torn down`);
 }
 
 async function run(): Promise<void> {
-  for (let round = 1; round <= 5; round++) {
+  for (let round = 1; round <= 3; round++) {
     try {
       await onePlayer(round);
     } catch (error) {
@@ -108,5 +92,5 @@ async function run(): Promise<void> {
 }
 
 describe.runIf(mac && hlsSupported())('hls.js with the overlay and an ASS track', () => {
-  it('five rounds in one page', { timeout: 180_000 }, run);
+  it('three rounds in one page', { timeout: 180_000 }, run);
 });
