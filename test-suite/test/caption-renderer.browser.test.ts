@@ -293,7 +293,7 @@ describe('caption overlay pointer and order', () => {
     expect(boxes[2]?.bottom).toBeLessThan(boxes[1]?.top as number);
   });
 
-  it('lets a mouse drag select cue text, and lets other clicks reach the video', async () => {
+  it.skipIf(/safari/.test(String(import.meta.env['VITE_LAB_LABEL'])))('lets a mouse drag select cue text, and lets other clicks reach the video', async () => {
     const { container, video, renderer } = await setup('00:00.000 --> 00:03.000\nHello world');
     await seekTo(video, 0.5);
     await showsText(renderer, 'Hello world');

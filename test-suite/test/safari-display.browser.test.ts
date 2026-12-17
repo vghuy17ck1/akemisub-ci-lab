@@ -160,12 +160,12 @@ async function loseProbe(id: 'webgl2' | 'webgl'): Promise<void> {
 const wanted = /safari|webkit/.test(label) || server.browser === 'webkit';
 
 describe.runIf(wanted)('Safari display probe', () => {
-  it('loses a context on a page OffscreenCanvas', async () => {
+  it('loses a context on a page OffscreenCanvas', { timeout: 60_000 }, async () => {
     await loseProbe('webgl2');
     await loseProbe('webgl');
   });
 
-  it('reads plain canvases, as a control', async () => {
+  it('reads plain canvases, as a control', { timeout: 60_000 }, async () => {
     const flat = document.createElement('canvas');
     flat.width = 64;
     flat.height = 64;

@@ -44,6 +44,7 @@ fi
 # so, these files are skipped: every failure they had was a canvas read.
 pixel_files=(
   test-suite/test/black-bars.browser.test.ts # the rows of lit pixels come back empty
+  test-suite/test/bottom-inset.browser.test.ts # the rows of lit pixels come back empty
   test-suite/test/draw-ahead.browser.test.ts # readback throws InvalidStateError
   test-suite/test/element-examples.browser.test.ts # a lit count of 0
   test-suite/test/element.browser.test.ts # a lit count of 0
