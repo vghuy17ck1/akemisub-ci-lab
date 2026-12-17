@@ -30,7 +30,7 @@ done
 # Tests skipped by a hook in the exported test files, listed here so the log and summary show them
 known_open_tests=(
 )
-for entry in "${known_open_tests[@]}"; do
+for entry in ${known_open_tests[@]+"${known_open_tests[@]}"}; do
   IFS='|' read -r pattern name reason <<<"$entry"
   if [[ "$label" =~ $pattern ]]; then
     echo "=== known open, skipped: $name ($reason)"
