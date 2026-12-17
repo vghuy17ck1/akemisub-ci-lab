@@ -12,6 +12,7 @@ import {
 } from '@akemisub/core';
 import { describe, expect, it, type TestContext } from 'vitest';
 import { compare, readBack, straight, waitReady } from '../src/gpu-compare.ts';
+import { labFrameProbe } from '../src/lab-probe.ts';
 import { FILTER_SCRIPT } from '../src/gpu-filter-script.ts';
 
 const WIDTH = 320;
@@ -348,7 +349,9 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('WebGPU filter jobs', ()
         const expected = straight(await cpu.render(t), WIDTH, HEIGHT);
         await waitReady(device);
         device.present(await gpu.render(t));
-        const result = compare(readBack(canvas, WIDTH, HEIGHT), expected);
+        const actual = readBack(canvas, WIDTH, HEIGHT);
+        await labFrameProbe('t' + t, WIDTH, HEIGHT, actual, expected);
+        const result = compare(actual, expected);
         expect(result.differing, `at ${t} ms: ${JSON.stringify(result)}`).toBe(0);
       }
       // a failed job would fall back to CPU pixels and hide a wrong job, so it must not happen
@@ -384,7 +387,9 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('WebGPU filter jobs', ()
       const expected = straight(await cpu.render(1000), w, h);
       await waitReady(device);
       device.present(await gpu.render(1000));
-      const result = compare(readBack(canvas, w, h), expected);
+      const actual = readBack(canvas, w, h);
+      await labFrameProbe('size', w, h, actual, expected);
+      const result = compare(actual, expected);
       expect(result.differing, JSON.stringify(result)).toBe(0);
       expect(failures).toEqual([]);
       return device.filterJobCount;

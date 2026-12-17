@@ -20,6 +20,7 @@ jobs:
           - { os: macos-26, browser: webkit }
           - { os: macos-15, browser: safari }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash

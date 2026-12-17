@@ -21,6 +21,7 @@ afterEach(() => {
 
 interface GpuNavigator {
   gpu?: {
+    getPreferredCanvasFormat?(): string;
     requestAdapter(): Promise<{
       info?: Record<string, unknown>;
       isFallbackAdapter?: boolean;
@@ -38,6 +39,7 @@ async function webgpuInfo(): Promise<Record<string, unknown>> {
     const info = adapter.info ?? {};
     return {
       available: true,
+      preferredCanvasFormat: gpu.getPreferredCanvasFormat?.(),
       vendor: info['vendor'],
       architecture: info['architecture'],
       device: info['device'],

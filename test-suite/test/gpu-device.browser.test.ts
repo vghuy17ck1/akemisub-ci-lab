@@ -17,6 +17,7 @@ import {
   readBack as readCanvas,
   waitReady,
 } from '../src/gpu-compare.ts';
+import { labFrameProbe } from '../src/lab-probe.ts';
 
 const WIDTH = 480;
 const HEIGHT = 270;
@@ -130,12 +131,16 @@ async function run(
   most = 25,
 ): Promise<void> {
   device.resize(WIDTH, HEIGHT);
+  let previous: Uint8ClampedArray | undefined;
   for (let frame = 0; frame < FRAMES; frame++) {
     const plan = makePlan(masks, frame, most);
     const expected = cpuPixels(plan, WIDTH, HEIGHT);
     await waitReady(device);
     device.present(plan);
-    const result = compare(readCanvas(canvas, WIDTH, HEIGHT), expected);
+    const actual = readCanvas(canvas, WIDTH, HEIGHT);
+    await labFrameProbe(frame, WIDTH, HEIGHT, actual, expected, previous);
+    previous = expected;
+    const result = compare(actual, expected);
     expect(result.differing, `frame ${frame}: ${JSON.stringify(result)}`).toBe(0);
   }
 }
