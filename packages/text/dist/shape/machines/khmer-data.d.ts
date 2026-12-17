@@ -1,0 +1,13 @@
+export declare const KHMER_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const KHMER_KEY_OFFSETS: Int16Array<ArrayBuffer>;
+export declare const KHMER_TRANS_KEYS: Uint8Array<ArrayBuffer>;
+export declare const KHMER_SINGLE_LENGTHS: Int8Array<ArrayBuffer>;
+export declare const KHMER_RANGE_LENGTHS: Int8Array<ArrayBuffer>;
+export declare const KHMER_INDEX_OFFSETS: Int16Array<ArrayBuffer>;
+export declare const KHMER_COND_TARGS: Int8Array<ArrayBuffer>;
+export declare const KHMER_COND_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const KHMER_TO_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const KHMER_FROM_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const KHMER_EOF_TRANS: Int16Array<ArrayBuffer>;
+export declare const KHMER_START = 21;
+export declare const KHMER_FIRST_FINAL = 21;

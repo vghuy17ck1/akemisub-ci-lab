@@ -1,0 +1,1 @@
+export declare const OVERLAY_CSS = "\n:host { display: block; position: relative; }\n:host([hidden]) { display: none; }\n:host([for]), :host([data-covers]) { position: absolute; pointer-events: none; }\n::slotted(video) { display: block; }\n#layers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }\n";

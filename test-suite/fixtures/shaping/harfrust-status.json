@@ -1,0 +1,37 @@
+{
+  "harfrust-aots.json": {
+    "pass": 250,
+    "failing": [],
+    "skipped": {}
+  },
+  "harfrust-custom.json": {
+    "pass": 30,
+    "failing": [],
+    "skipped": {
+      "variations": 1
+    }
+  },
+  "harfrust-in-house.json": {
+    "pass": 4787,
+    "failing": [],
+    "skipped": {
+      "font: CFF : table is missing": 1,
+      "font: hhea: table is missing": 1,
+      "font: loca: table is missing": 1,
+      "font-funcs": 3,
+      "variations": 115
+    }
+  },
+  "harfrust-regressions.json": {
+    "pass": 27,
+    "failing": [],
+    "skipped": {}
+  },
+  "harfrust-text-rendering-tests.json": {
+    "pass": 586,
+    "failing": [],
+    "skipped": {
+      "variations": 132
+    }
+  }
+}

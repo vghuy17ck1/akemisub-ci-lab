@@ -1,0 +1,12 @@
+export { UrlFontCatalog } from './font-catalog.js';
+export { FontDatabase, } from './font-database.js';
+export { parseFallbackEntries } from './font-fallback.js';
+export { FontFetcher } from './font-fetcher.js';
+export { decodeCoverageRanges, encodeCoverageRanges, FONT_COVERAGE_FORMAT, FONT_INDEX_FORMAT, FONT_INDEX_VERSION, parseCoverageShard, parseFontIndex, rangesContain, } from './font-index.js';
+export { FontManager, } from './font-manager.js';
+export { FontFeed, FontMirror, SharedFaceFiles, } from './font-mirror.js';
+export { FontSelector, libassStrcasecmp, } from './font-selector.js';
+export { FontNeededError, FontSet, MAX_FACES, } from './font-set.js';
+export { FontStore } from './font-store.js';
+export { collectFontUses, FontUseIndex, fontDescKey } from './font-uses.js';
+export { localFontAccess } from './local-fonts.js';

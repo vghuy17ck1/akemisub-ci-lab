@@ -1,0 +1,7 @@
+node_modules/
+test-suite/.cache/
+test-suite/results/
+__screenshots__/
+.vitest-attachments/
+.DS_Store
+Thumbs.db

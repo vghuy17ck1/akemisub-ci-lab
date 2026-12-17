@@ -1,0 +1,34 @@
+<!-- Video.js 10 with AkemiSub. Pick the adapter that matches your stream:
+     <hlsjs-video> (hls.js), <dash-video> (dash.js) or a plain <video>. -->
+<video-player>
+  <video-skin>
+    <hlsjs-video src="movie.m3u8" playsinline></hlsjs-video>
+    <!-- slotted into the player's container, over the video -->
+    <akemisub-overlay default-family="Lato"></akemisub-overlay>
+  </video-skin>
+</video-player>
+
+<script type="module">
+  import '@videojs/html/video/player';
+  import '@videojs/html/video/skin';
+  import '@videojs/html/media/hlsjs-video';
+  import '@akemisub/element/define';
+  import { connectAkemiSub } from './akemisub-videojs.ts';
+
+  const media = document.querySelector('hlsjs-video');
+  const overlay = document.querySelector('akemisub-overlay');
+  const skin = document.querySelector('video-skin');
+  overlay.fonts = [{ name: 'Lato', data: await (await fetch('Lato-Regular.ttf')).arrayBuffer() }];
+
+  await connectAkemiSub({
+    media,
+    video: media.target, // the <video> inside the adapter
+    overlay,
+    tracks: [
+      { label: 'Japanese (ASS)', language: 'ja', src: 'captions.ass' },
+      { label: 'English', language: 'en', src: 'captions.srt' },
+    ],
+    // the skin keeps its controls in its shadow root
+    controls: skin.shadowRoot.querySelector('media-controls'),
+  });
+</script>

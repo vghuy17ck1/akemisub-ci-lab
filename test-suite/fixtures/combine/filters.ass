@@ -1,0 +1,77 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: None
+Kerning: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Lato,28,&H00FFFFFF,&H000000FF,&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,2,2,7,0,0,0,1
+Style: Box,Lato,28,&H00FFFFFF,&H000000FF,&H00202040,&H80000000,0,0,0,0,100,100,0,0,3,3,2,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,6)\blur0.3}blur 0.3
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,6)\blur0.5}blur 0.5
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,6)\blur1}blur 1
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,6)\blur1.7}blur 1.7
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,50)\blur2.5}blur 2.5
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,50)\blur4}blur 4
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,50)\blur8}blur 8
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,50)\blur15}blur 15
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,94)\blur30}blur 30
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,94)\blur60}blur 60
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,94)\blur100}blur 100
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,94)\blur150}blur 150
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,138)\be1}be 1
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,138)\be2}be 2
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,138)\be3}be 3
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,138)\be4}be 4
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,182)\be7}be 7
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,182)\be8}be 8
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,182)\be10}be 10
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,182)\be20}be 20
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,226)\be127}be 127
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,226)\be200}be 200
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,226)\be2\blur2}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,226)\be1\blur0.4\bord0}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,270)\be3\blur5\bord4\shad3}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,270)\blur3\fscx200\fscy50}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,270)\blur3\frz20\be1}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,270)\blur0.2\bord5}mix
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,314)\1a&HFF&\bord3}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,314)\1a&H80&\bord3\shad4}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,314)\1a&HFF&\bord0\shad3}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,314)\1a&H40&\3a&H80&\bord4}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,358)\1a&HFF&\bord3\blur2\shad2}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,358)\3a&HFF&\shad3}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,358)\4a&HFF&\shad3}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,358)\2a&H80&\bord2\shad2}alpha
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,402)\shad0}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,402)\shad1}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,402)\shad5\bord0}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,402)\xshad1.3\yshad-2.7}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,446)\xshad-4\yshad0.5\bord1}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,446)\xshad0.1\yshad0.1}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,446)\shad3.5\blur1.5}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,446)\xshad12\yshad-9\blur4}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,490)\shad2\be2}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,490)\xshad-0.5\yshad-0.5\bord0}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,490)\shad2\fscx150}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,490)\shad2\frz-15\bord3}shad
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(10,534)}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(320,534)\blur2}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(630,534)\be2}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(940,534)\shad0}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(10,578)\xshad3\yshad-2}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(320,578)\bord6\shad4\blur2}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(630,578)\1a&HFF&}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(940,578)\1a&H80&\3a&H80&}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Box,,0,0,0,,{\pos(10,622)\frz12\blur1}box
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(320,622)\k20\shad3}kara{\k40}oke
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(630,622)\kf50\shad3}kara{\kf40}oke
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(940,622)\ko50\bord3}kara{\ko40}oke
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(10,666)\kf30\bord3\shad3\blur2}kara{\kf40}oke

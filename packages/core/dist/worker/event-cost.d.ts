@@ -1,0 +1,33 @@
+import type { AssTrack } from '../ass/index.js';
+export declare class EventCost {
+    private static readonly BASE_MS;
+    private static readonly EXACT_DIGITS;
+    private static readonly POWERS_OF_TEN;
+    private readonly track;
+    private readonly scale;
+    private number;
+    private tagSize;
+    private tagScaleX;
+    private tagScaleY;
+    private tagBorder;
+    private tagAxisBorder;
+    private tagBlur;
+    private tagBe;
+    private glyphs;
+    private points;
+    private boxes;
+    private boxCount;
+    constructor(track: AssTrack, height: number);
+    estimate(ev: number): number;
+    private scan;
+    private scanBlock;
+    private valueAt;
+    private levelAt;
+    private integer;
+    private readDecimal;
+    private static isDigit;
+    private static countGlyphs;
+    private static isSpace;
+    private scanDrawing;
+    private readNumber;
+}

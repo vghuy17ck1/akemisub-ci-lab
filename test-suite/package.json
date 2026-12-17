@@ -1,0 +1,30 @@
+{
+  "name": "@akemisub/test-suite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@akemisub/core": "workspace:*",
+    "@akemisub/font-index": "workspace:*",
+    "@akemisub/text": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/pngjs": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@videojs/dash-video": "catalog:",
+    "@videojs/hlsjs-video": "catalog:",
+    "@videojs/html": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "dashjs": "catalog:",
+    "harfbuzzjs": "catalog:",
+    "hls.js": "catalog:",
+    "jassub": "catalog:",
+    "pngjs": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "svelte": "catalog:",
+    "vue": "catalog:"
+  }
+}

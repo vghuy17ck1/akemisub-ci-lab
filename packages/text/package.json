@@ -1,0 +1,39 @@
+{
+  "name": "@akemisub/text",
+  "version": "1.0.0-rc.1",
+  "description": "Pure TypeScript font reader, HarfBuzz-equivalent shaper and BiDi used by akemisub.",
+  "keywords": [
+    "font",
+    "shaping",
+    "bidi",
+    "opentype"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/akemisub.git",
+    "directory": "packages/text"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./load": {
+      "types": "./dist/load.d.ts",
+      "default": "./dist/load.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ]
+}

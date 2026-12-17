@@ -1,0 +1,52 @@
+{
+  "name": "@akemisub/core",
+  "version": "1.0.0-rc.1",
+  "description": "Subtitle engine for HTML5 video: ASS/SSA with libass parity on the GPU, SRT and WebVTT captions.",
+  "keywords": [
+    "subtitles",
+    "ass",
+    "ssa",
+    "srt",
+    "webvtt",
+    "libass",
+    "video"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/akemisub.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/worker/worker.js",
+    "./dist/worker/raster-worker.js",
+    "./dist/worker/font-worker.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./worker": "./dist/worker/worker.js",
+    "./raster-worker": "./dist/worker/raster-worker.js",
+    "./font-worker": "./dist/worker/font-worker.js",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@akemisub/text": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ]
+}

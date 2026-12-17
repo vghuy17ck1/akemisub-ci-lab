@@ -1,0 +1,26 @@
+{
+  "name": "akemisub-ci-lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "test": "bash ci/test.sh chromium"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "svelte": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "@vitest/browser-webdriverio": "catalog:",
+    "webdriverio": "catalog:"
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "ffmpeg": {
+    "version": "N-128912-g09382db7f5-20261115",
+    "libass": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+    "freetype": "2.15.0",
+    "harfbuzz": "15.0.0",
+    "fribidi": "1.0.17",
+    "build": "https://github.com/vghuy17ck1/FFmpeg-Builds-SVT-AV1-Tritium/releases (2026-11-15)"
+  },
+  "cases": {
+    "00-plain": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "01-frz": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "02-frx": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "03-fry": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "04-fax": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "05-fay": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "06-org": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "07-fscx-fscy": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "08-transform-mix": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "10-spike-case0": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "11-spike-case1": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "12-spike-case2": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "13-spike-case3": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "14-spike-case4": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "15-spike-case5": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "16-spike-case6": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "17-spike-case7": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "18-spike-case8": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "NotoSansHebrew-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "19-spike-case9": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "NotoSansSC-SmokeSubset-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "20-spike-case10": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "SourceSans3-Regular.otf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "21-spike-case11": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "NotoSansCJKjp-Regular.otf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "22-border": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "23-blur": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "24-shadow": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "25-karaoke-k": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        100,
+        700,
+        1300,
+        2500
+      ]
+    },
+    "26-karaoke-kf": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        100,
+        500,
+        1100,
+        2000,
+        3500
+      ]
+    },
+    "27-karaoke-ko": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        100,
+        400,
+        900,
+        2000
+      ]
+    },
+    "28-clip-rect": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "29-iclip-rect": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "30-clip-vector": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "31-iclip-vector": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "32-fade": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        250,
+        600,
+        2500,
+        4400,
+        4800
+      ]
+    },
+    "33-wrap": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "34-bidi": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf",
+        "NotoSansHebrew-Regular.ttf",
+        "NotoNaskhArabic-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "35-cjk": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf",
+        "NotoSansSC-SmokeSubset-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "36-border-style-3": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "37-border-style-4": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "38-directional-blur": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "39-transparent-fill": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "40-semi-fill": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        1000
+      ]
+    },
+    "41-fade-opaque": {
+      "width": 640,
+      "height": 360,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        300,
+        1000,
+        1700
+      ]
+    }
+  }
+}

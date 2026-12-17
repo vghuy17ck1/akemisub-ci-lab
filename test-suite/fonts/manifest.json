@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "fonts": [
+    {
+      "file": "Amiri-Regular.ttf",
+      "family": "Amiri",
+      "postScriptName": "Amiri-Regular",
+      "size": 431116,
+      "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+      "storage": "git",
+      "source": "google/fonts ec0464b978de222073645d6d3366f3fdf03376d8 via subframe test/fixtures/fonts/parity (ofl/amiri/Amiri-Regular.ttf)",
+      "license": "licenses/OFL-Amiri.txt"
+    },
+    {
+      "file": "Lato-Regular.ttf",
+      "family": "Lato",
+      "postScriptName": "Lato-Regular",
+      "size": 656568,
+      "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+      "storage": "git",
+      "source": "google/fonts ec0464b978de222073645d6d3366f3fdf03376d8 via subframe test/fixtures/fonts/parity (ofl/lato/Lato-Regular.ttf)",
+      "license": "licenses/OFL-Lato.txt"
+    },
+    {
+      "file": "NotoNaskhArabic-Regular.ttf",
+      "family": "Noto Naskh Arabic",
+      "postScriptName": "NotoNaskhArabic-Regular",
+      "size": 247336,
+      "sha256": "6f0a92031367b2f5a2078fe9d24f3433122b61a0bad57c423aad8f3c39aa2e6e",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf",
+      "license": "licenses/OFL-NotoNaskhArabic.txt"
+    },
+    {
+      "file": "NotoSansBengali-Regular.ttf",
+      "family": "Noto Sans Bengali",
+      "postScriptName": "NotoSansBengali-Regular",
+      "size": 143072,
+      "sha256": "b55c62ee531e3214da6c0701daecea89a52ba42db7d8206b92e6b51f397a3193",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf",
+      "license": "licenses/OFL-NotoSansBengali.txt"
+    },
+    {
+      "file": "NotoSansCJKjp-Regular.otf",
+      "family": "Noto Sans CJK JP",
+      "postScriptName": "NotoSansCJKjp-Regular",
+      "size": 16467736,
+      "sha256": "68a3fc98800b2a27b371f2fb79991daf3633bd89309d4ffaa6946fd587f375b5",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf",
+      "license": "licenses/OFL-NotoSansCJK.txt"
+    },
+    {
+      "file": "NotoSansDevanagari-Regular.ttf",
+      "family": "Noto Sans Devanagari",
+      "postScriptName": "NotoSansDevanagari-Regular",
+      "size": 243520,
+      "sha256": "4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf",
+      "license": "licenses/OFL-NotoSansDevanagari.txt"
+    },
+    {
+      "file": "NotoSansGujarati-Regular.ttf",
+      "family": "Noto Sans Gujarati",
+      "postScriptName": "NotoSansGujarati-Regular",
+      "size": 200704,
+      "sha256": "9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Regular.ttf",
+      "license": "licenses/OFL-NotoSansGujarati.txt"
+    },
+    {
+      "file": "NotoSansGurmukhi-Regular.ttf",
+      "family": "Noto Sans Gurmukhi",
+      "postScriptName": "NotoSansGurmukhi-Regular",
+      "size": 55172,
+      "sha256": "658d0207da305a1411c539a8b0bbeda64d4146e54fb4827facddb890b6b90d74",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansGurmukhi/hinted/ttf/NotoSansGurmukhi-Regular.ttf",
+      "license": "licenses/OFL-NotoSansGurmukhi.txt"
+    },
+    {
+      "file": "NotoSansHebrew-Regular.ttf",
+      "family": "Noto Sans Hebrew Thin",
+      "postScriptName": "NotoSansHebrew-Thin",
+      "size": 47772,
+      "sha256": "8289ced57fa1ce7862a350a951b8118ea03def6adaf46145680bc02a2c2e751f",
+      "storage": "git",
+      "source": "google/fonts ec0464b978de222073645d6d3366f3fdf03376d8 via subframe test/fixtures/fonts/parity (instanced wght=400 wdth=100)",
+      "license": "licenses/OFL-NotoSansHebrew.txt"
+    },
+    {
+      "file": "NotoSansKannada-Regular.ttf",
+      "family": "Noto Sans Kannada",
+      "postScriptName": "NotoSansKannada-Regular",
+      "size": 182416,
+      "sha256": "9ad74dc64838c6855b96f671fc08e425a58921b9d0c71712ea79c328a27e6e38",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansKannada/hinted/ttf/NotoSansKannada-Regular.ttf",
+      "license": "licenses/OFL-NotoSansKannada.txt"
+    },
+    {
+      "file": "NotoSansKhmer-Regular.ttf",
+      "family": "Noto Sans Khmer",
+      "postScriptName": "NotoSansKhmer-Regular",
+      "size": 114576,
+      "sha256": "e66675f2082788f0511a714bef5a1748928294b38c8e286a96ea73a864b5e605",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansKhmer/hinted/ttf/NotoSansKhmer-Regular.ttf",
+      "license": "licenses/OFL-NotoSansKhmer.txt"
+    },
+    {
+      "file": "NotoSansLao-Regular.ttf",
+      "family": "Noto Sans Lao",
+      "postScriptName": "NotoSansLao-Regular",
+      "size": 35884,
+      "sha256": "0a86e5e1ccfe34ca78c43fac6829dc751b42bcc469272a9a55325aae587bfbe7",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansLao/hinted/ttf/NotoSansLao-Regular.ttf",
+      "license": "licenses/OFL-NotoSansLao.txt"
+    },
+    {
+      "file": "NotoSansMalayalam-Regular.ttf",
+      "family": "Noto Sans Malayalam",
+      "postScriptName": "NotoSansMalayalam-Regular",
+      "size": 112936,
+      "sha256": "c08de7fa8d032a5d6a4d120fb82c78cec60b362a4e73fa26360d89759ff2a7f9",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansMalayalam/hinted/ttf/NotoSansMalayalam-Regular.ttf",
+      "license": "licenses/OFL-NotoSansMalayalam.txt"
+    },
+    {
+      "file": "NotoSansMongolian-Regular.ttf",
+      "family": "Noto Sans Mongolian",
+      "postScriptName": "NotoSansMongolian-Regular",
+      "size": 360756,
+      "sha256": "10f9066fe5cedcaa41c17d471bcadc7fb22880ce81ff2c06578671768ff44fbb",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansMongolian/hinted/ttf/NotoSansMongolian-Regular.ttf",
+      "license": "licenses/OFL-NotoSansMongolian.txt"
+    },
+    {
+      "file": "NotoSansMyanmar-Regular.ttf",
+      "family": "Noto Sans Myanmar",
+      "postScriptName": "NotoSansMyanmar-Regular",
+      "size": 195088,
+      "sha256": "fafce4db400bc0b214907ccdbfb0ad2f18a57bfefd08c8a571830b84088cf2fc",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansMyanmar/hinted/ttf/NotoSansMyanmar-Regular.ttf",
+      "license": "licenses/OFL-NotoSansMyanmar.txt"
+    },
+    {
+      "file": "NotoSansOriya-Regular.ttf",
+      "family": "Noto Sans Oriya",
+      "postScriptName": "NotoSansOriya-Regular",
+      "size": 131216,
+      "sha256": "a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansOriya/hinted/ttf/NotoSansOriya-Regular.ttf",
+      "license": "licenses/OFL-NotoSansOriya.txt"
+    },
+    {
+      "file": "NotoSansSC-SmokeSubset-Regular.ttf",
+      "family": "Noto Sans SC Thin",
+      "postScriptName": "NotoSansSC-Thin",
+      "size": 22172,
+      "sha256": "be5c08e0afca15d5f020ff4e41b2966cd066979e80eeea222e7cf240c2459e8e",
+      "storage": "git",
+      "source": "google/fonts ec0464b978de222073645d6d3366f3fdf03376d8 via subframe test/fixtures/fonts/parity (subset, instanced wght=400)",
+      "license": "licenses/OFL-NotoSansSC.txt"
+    },
+    {
+      "file": "NotoSansSinhala-Regular.ttf",
+      "family": "Noto Sans Sinhala",
+      "postScriptName": "NotoSansSinhala-Regular",
+      "size": 154912,
+      "sha256": "9e32612d47004552f3125e78648a9e2e7899a216ccd3cefbb93a9b5f4c809feb",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansSinhala/hinted/ttf/NotoSansSinhala-Regular.ttf",
+      "license": "licenses/OFL-NotoSansSinhala.txt"
+    },
+    {
+      "file": "NotoSansSyriac-Regular.ttf",
+      "family": "Noto Sans Syriac",
+      "postScriptName": "NotoSansSyriac-Regular",
+      "size": 73796,
+      "sha256": "4440929bf1a47bb50179e8d8495641d208c63d607355e451f29ea2d3e5343290",
+      "storage": "fetch",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansSyriac/hinted/ttf/NotoSansSyriac-Regular.ttf",
+      "license": "licenses/OFL-NotoSansSyriac.txt"
+    },
+    {
+      "file": "NotoSansTamil-Regular.ttf",
+      "family": "Noto Sans Tamil",
+      "postScriptName": "NotoSansTamil-Regular",
+      "size": 73992,
+      "sha256": "3c0a186feb3c63c7f6d63e1511dcdc144e745ae09b98e217c83f3e317974f6f9",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansTamil/hinted/ttf/NotoSansTamil-Regular.ttf",
+      "license": "licenses/OFL-NotoSansTamil.txt"
+    },
+    {
+      "file": "NotoSansTelugu-Regular.ttf",
+      "family": "Noto Sans Telugu",
+      "postScriptName": "NotoSansTelugu-Regular",
+      "size": 235176,
+      "sha256": "b274780b69d1d23fe84b55e809a152cb2ac5306d33864b1f87622f6971871aae",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Regular.ttf",
+      "license": "licenses/OFL-NotoSansTelugu.txt"
+    },
+    {
+      "file": "NotoSansThai-Regular.ttf",
+      "family": "Noto Sans Thai",
+      "postScriptName": "NotoSansThai-Regular",
+      "size": 37780,
+      "sha256": "61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/86ce02c0fe7890f5936c5dffb26fca0797d1be64/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf",
+      "license": "licenses/OFL-NotoSansThai.txt"
+    },
+    {
+      "file": "SourceSans3-Regular.otf",
+      "family": "Source Sans 3",
+      "postScriptName": "SourceSans3-Regular",
+      "size": 334924,
+      "sha256": "08df266400933d3178d081a45f94a08814c3e55b4b7dd2e0ff69cb1329f13ab6",
+      "storage": "git",
+      "source": "https://raw.githubusercontent.com/adobe-fonts/source-sans/87b37a2daaed80fcb8e8ccb0085c4d72ddade12e/OTF/SourceSans3-Regular.otf",
+      "license": "licenses/OFL-SourceSans3.md"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@akemisub/font-index",
+  "version": "1.0.0-rc.1",
+  "description": "Node CLI that builds akemisub font catalog indexes.",
+  "keywords": [
+    "font",
+    "catalog",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/akemisub.git",
+    "directory": "packages/font-index"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "akemisub-font-index": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@akemisub/core": "workspace:*",
+    "@akemisub/text": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

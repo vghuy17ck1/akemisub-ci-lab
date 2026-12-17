@@ -1,0 +1,29 @@
+export declare const BC_L = 0;
+export declare const BC_R = 1;
+export declare const BC_AL = 2;
+export declare const BC_EN = 3;
+export declare const BC_ES = 4;
+export declare const BC_ET = 5;
+export declare const BC_AN = 6;
+export declare const BC_CS = 7;
+export declare const BC_NSM = 8;
+export declare const BC_BN = 9;
+export declare const BC_B = 10;
+export declare const BC_S = 11;
+export declare const BC_WS = 12;
+export declare const BC_ON = 13;
+export declare const BC_LRE = 14;
+export declare const BC_LRO = 15;
+export declare const BC_RLE = 16;
+export declare const BC_RLO = 17;
+export declare const BC_PDF = 18;
+export declare const BC_LRI = 19;
+export declare const BC_RLI = 20;
+export declare const BC_FSI = 21;
+export declare const BC_PDI = 22;
+/** Paragraph directions. AUTO takes the first strong character (P2 and P3), like FriBidi's ON. */
+export declare const BIDI_LTR = 0;
+export declare const BIDI_RTL = 1;
+export declare const BIDI_AUTO = 2;
+/** Deepest explicit embedding level (BD2). */
+export declare const MAX_EXPLICIT_LEVEL = 125;

@@ -1,0 +1,41 @@
+{
+  "name": "@akemisub/shaper-harfbuzz",
+  "version": "1.0.0-rc.1",
+  "description": "Opt-in HarfBuzz (WASM) fallback shaper for akemisub.",
+  "keywords": [
+    "harfbuzz",
+    "wasm",
+    "shaping"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/akemisub.git",
+    "directory": "packages/shaper-harfbuzz"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./harfbuzz.wasm": "./dist/harfbuzz.wasm",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@akemisub/text": "workspace:*"
+  },
+  "devDependencies": {
+    "harfbuzzjs": "catalog:"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ]
+}

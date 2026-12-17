@@ -1,0 +1,42 @@
+name: tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  browsers:
+    name: ${{ matrix.os }} ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: chromium }
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: ubuntu-latest, browser: webkit }
+          - { os: windows-latest, browser: chromium }
+          - { os: windows-latest, browser: msedge }
+          - { os: windows-latest, browser: firefox }
+          - { os: macos-26, browser: safari }
+          - { os: macos-26, browser: webkit }
+          - { os: macos-15, browser: safari }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      LAB_LABEL: ${{ matrix.os }}-${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: bash ci/setup.sh ${{ matrix.browser }}
+      - run: bash ci/test.sh ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: results-${{ matrix.os }}-${{ matrix.browser }}
+          path: test-suite/results
+          if-no-files-found: warn

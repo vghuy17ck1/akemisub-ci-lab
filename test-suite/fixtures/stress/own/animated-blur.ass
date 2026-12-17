@@ -1,0 +1,120 @@
+[Script Info]
+Title: JASSUB perf
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+PlayResX: 1920
+PlayResY: 1080
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Slate Pro Medium,67,&H00FFFFFF,&H000000FF,&H00472A27,&HCC000000,0,0,0,0,100,100,0,0,1,4.2,2.5,2,200,200,57,1
+Style: Arial,Arial,75,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,10,10,10,1
+Style: Lato,Lato,50,&H00000000,&H000000FF,&H000066FF,&HBE000000,0,0,0,0,100,100,0,0,1,0,0,5,15,15,15,1
+Style: Gandhi,Gandhi Sans,74,&H00FFFFFF,&H000000FF,&H00564100,&HA0000000,-1,0,0,0,100,100,0,0,1,3.6,1.5,2,200,200,56,1
+Style: Script,Allison Script,74,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,100,100,56,1
+Style: Chawp,Chawp,74,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,60)\blur0\bord3\t(0,5000,\blur12)}Sign 0
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,60)\blur0\bord3\t(0,5000,\blur12)}Sign 1
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,60)\blur0\bord3\t(0,5000,\blur12)}Sign 2
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,60)\blur0\bord3\t(0,5000,\blur12)}Sign 3
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,60)\blur0\bord3\t(0,5000,\blur12)}Sign 4
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,60)\blur0\bord3\t(0,5000,\blur12)}Sign 5
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,60)\blur0\bord3\t(0,5000,\blur12)}Sign 6
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,60)\blur0\bord3\t(0,5000,\blur12)}Sign 7
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,60)\blur0\bord3\t(0,5000,\blur12)}Sign 8
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,60)\blur0\bord3\t(0,5000,\blur12)}Sign 9
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,160)\blur0\bord3\t(0,5000,\blur12)}Sign 10
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,160)\blur0\bord3\t(0,5000,\blur12)}Sign 11
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,160)\blur0\bord3\t(0,5000,\blur12)}Sign 12
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,160)\blur0\bord3\t(0,5000,\blur12)}Sign 13
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,160)\blur0\bord3\t(0,5000,\blur12)}Sign 14
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,160)\blur0\bord3\t(0,5000,\blur12)}Sign 15
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,160)\blur0\bord3\t(0,5000,\blur12)}Sign 16
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,160)\blur0\bord3\t(0,5000,\blur12)}Sign 17
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,160)\blur0\bord3\t(0,5000,\blur12)}Sign 18
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,160)\blur0\bord3\t(0,5000,\blur12)}Sign 19
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,260)\blur0\bord3\t(0,5000,\blur12)}Sign 20
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,260)\blur0\bord3\t(0,5000,\blur12)}Sign 21
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,260)\blur0\bord3\t(0,5000,\blur12)}Sign 22
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,260)\blur0\bord3\t(0,5000,\blur12)}Sign 23
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,260)\blur0\bord3\t(0,5000,\blur12)}Sign 24
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,260)\blur0\bord3\t(0,5000,\blur12)}Sign 25
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,260)\blur0\bord3\t(0,5000,\blur12)}Sign 26
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,260)\blur0\bord3\t(0,5000,\blur12)}Sign 27
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,260)\blur0\bord3\t(0,5000,\blur12)}Sign 28
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,260)\blur0\bord3\t(0,5000,\blur12)}Sign 29
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,360)\blur0\bord3\t(0,5000,\blur12)}Sign 30
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,360)\blur0\bord3\t(0,5000,\blur12)}Sign 31
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,360)\blur0\bord3\t(0,5000,\blur12)}Sign 32
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,360)\blur0\bord3\t(0,5000,\blur12)}Sign 33
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,360)\blur0\bord3\t(0,5000,\blur12)}Sign 34
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,360)\blur0\bord3\t(0,5000,\blur12)}Sign 35
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,360)\blur0\bord3\t(0,5000,\blur12)}Sign 36
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,360)\blur0\bord3\t(0,5000,\blur12)}Sign 37
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,360)\blur0\bord3\t(0,5000,\blur12)}Sign 38
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,360)\blur0\bord3\t(0,5000,\blur12)}Sign 39
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,460)\blur0\bord3\t(0,5000,\blur12)}Sign 40
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,460)\blur0\bord3\t(0,5000,\blur12)}Sign 41
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,460)\blur0\bord3\t(0,5000,\blur12)}Sign 42
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,460)\blur0\bord3\t(0,5000,\blur12)}Sign 43
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,460)\blur0\bord3\t(0,5000,\blur12)}Sign 44
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,460)\blur0\bord3\t(0,5000,\blur12)}Sign 45
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,460)\blur0\bord3\t(0,5000,\blur12)}Sign 46
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,460)\blur0\bord3\t(0,5000,\blur12)}Sign 47
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,460)\blur0\bord3\t(0,5000,\blur12)}Sign 48
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,460)\blur0\bord3\t(0,5000,\blur12)}Sign 49
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,560)\blur0\bord3\t(0,5000,\blur12)}Sign 50
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,560)\blur0\bord3\t(0,5000,\blur12)}Sign 51
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,560)\blur0\bord3\t(0,5000,\blur12)}Sign 52
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,560)\blur0\bord3\t(0,5000,\blur12)}Sign 53
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,560)\blur0\bord3\t(0,5000,\blur12)}Sign 54
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,560)\blur0\bord3\t(0,5000,\blur12)}Sign 55
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,560)\blur0\bord3\t(0,5000,\blur12)}Sign 56
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,560)\blur0\bord3\t(0,5000,\blur12)}Sign 57
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,560)\blur0\bord3\t(0,5000,\blur12)}Sign 58
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,560)\blur0\bord3\t(0,5000,\blur12)}Sign 59
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,660)\blur0\bord3\t(0,5000,\blur12)}Sign 60
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,660)\blur0\bord3\t(0,5000,\blur12)}Sign 61
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,660)\blur0\bord3\t(0,5000,\blur12)}Sign 62
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,660)\blur0\bord3\t(0,5000,\blur12)}Sign 63
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,660)\blur0\bord3\t(0,5000,\blur12)}Sign 64
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,660)\blur0\bord3\t(0,5000,\blur12)}Sign 65
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,660)\blur0\bord3\t(0,5000,\blur12)}Sign 66
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,660)\blur0\bord3\t(0,5000,\blur12)}Sign 67
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,660)\blur0\bord3\t(0,5000,\blur12)}Sign 68
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,660)\blur0\bord3\t(0,5000,\blur12)}Sign 69
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,760)\blur0\bord3\t(0,5000,\blur12)}Sign 70
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,760)\blur0\bord3\t(0,5000,\blur12)}Sign 71
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,760)\blur0\bord3\t(0,5000,\blur12)}Sign 72
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,760)\blur0\bord3\t(0,5000,\blur12)}Sign 73
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,760)\blur0\bord3\t(0,5000,\blur12)}Sign 74
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,760)\blur0\bord3\t(0,5000,\blur12)}Sign 75
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,760)\blur0\bord3\t(0,5000,\blur12)}Sign 76
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,760)\blur0\bord3\t(0,5000,\blur12)}Sign 77
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,760)\blur0\bord3\t(0,5000,\blur12)}Sign 78
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,760)\blur0\bord3\t(0,5000,\blur12)}Sign 79
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,860)\blur0\bord3\t(0,5000,\blur12)}Sign 80
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,860)\blur0\bord3\t(0,5000,\blur12)}Sign 81
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,860)\blur0\bord3\t(0,5000,\blur12)}Sign 82
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,860)\blur0\bord3\t(0,5000,\blur12)}Sign 83
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,860)\blur0\bord3\t(0,5000,\blur12)}Sign 84
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,860)\blur0\bord3\t(0,5000,\blur12)}Sign 85
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,860)\blur0\bord3\t(0,5000,\blur12)}Sign 86
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,860)\blur0\bord3\t(0,5000,\blur12)}Sign 87
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,860)\blur0\bord3\t(0,5000,\blur12)}Sign 88
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,860)\blur0\bord3\t(0,5000,\blur12)}Sign 89
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(90,960)\blur0\bord3\t(0,5000,\blur12)}Sign 90
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(280,960)\blur0\bord3\t(0,5000,\blur12)}Sign 91
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(470,960)\blur0\bord3\t(0,5000,\blur12)}Sign 92
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(660,960)\blur0\bord3\t(0,5000,\blur12)}Sign 93
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(850,960)\blur0\bord3\t(0,5000,\blur12)}Sign 94
+Dialogue: 0,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1040,960)\blur0\bord3\t(0,5000,\blur12)}Sign 95
+Dialogue: 1,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1230,960)\blur0\bord3\t(0,5000,\blur12)}Sign 96
+Dialogue: 2,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1420,960)\blur0\bord3\t(0,5000,\blur12)}Sign 97
+Dialogue: 3,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1610,960)\blur0\bord3\t(0,5000,\blur12)}Sign 98
+Dialogue: 4,0:00:00.00,0:00:05.00,Lato,,0,0,0,,{\an5\pos(1800,960)\blur0\bord3\t(0,5000,\blur12)}Sign 99

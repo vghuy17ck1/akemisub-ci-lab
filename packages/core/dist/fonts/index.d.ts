@@ -1,0 +1,12 @@
+export { type CatalogFace, type FontCatalog, UrlFontCatalog } from './font-catalog.js';
+export { FontDatabase, type FontOrigin, type FontRecord, type FontSource, type GlyphCoverage, } from './font-database.js';
+export { type FallbackEntry, parseFallbackEntries } from './font-fallback.js';
+export { type FetchLike, FontFetcher, type FontFetcherOptions } from './font-fetcher.js';
+export { decodeCoverageRanges, encodeCoverageRanges, FONT_COVERAGE_FORMAT, FONT_INDEX_FORMAT, FONT_INDEX_VERSION, type FontCoverageShard, type FontFileFormat, type FontIndex, type FontIndexFace, parseCoverageShard, parseFontIndex, rangesContain, } from './font-index.js';
+export { type FontEvent, type FontInput, FontManager, type FontManagerConfig, type FontManagerOptions, type LocalFontData, } from './font-manager.js';
+export { FontFeed, FontMirror, type FontUpdate, type SetCopy, SharedFaceFiles, } from './font-mirror.js';
+export { type FontFallback, type FontMatch, type FontProvider, type FontSelection, FontSelector, type FontSelectorOptions, libassStrcasecmp, } from './font-selector.js';
+export { type FaceSource, type FontDesc, FontNeededError, FontSet, type FontSetListener, type FontSets, MAX_FACES, } from './font-set.js';
+export { type AddedFontFile, FontStore } from './font-store.js';
+export { collectFontUses, type FontUse, FontUseIndex, fontDescKey } from './font-uses.js';
+export { localFontAccess } from './local-fonts.js';

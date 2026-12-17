@@ -1,0 +1,30 @@
+{
+  "reference": "harfbuzzjs (HarfBuzz 15.0.0)",
+  "scripts": {
+    "Arab": "verified",
+    "Beng": "verified",
+    "Cyrl": "verified",
+    "Deva": "verified",
+    "Grek": "verified",
+    "Gujr": "verified",
+    "Guru": "verified",
+    "Hang": "verified",
+    "Hani": "verified",
+    "Hebr": "verified",
+    "Hira": "verified",
+    "Kana": "verified",
+    "Khmr": "verified",
+    "Knda": "verified",
+    "Laoo": "verified",
+    "Latn": "verified",
+    "Mlym": "verified",
+    "Mong": "verified",
+    "Mymr": "verified",
+    "Orya": "verified",
+    "Sinh": "verified",
+    "Syrc": "verified",
+    "Taml": "verified",
+    "Telu": "verified",
+    "Thai": "verified"
+  }
+}

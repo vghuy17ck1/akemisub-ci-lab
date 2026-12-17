@@ -1,0 +1,19 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: None
+Kerning: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Lato,28,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,1,0,2,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,Banner;10;0;0,Banner scrolling right to left
+Dialogue: 0,0:00:05.00,0:00:10.00,Default,,0,0,0,Banner;10;1;0,Banner scrolling left to right
+Dialogue: 0,0:00:10.00,0:00:15.00,Default,,0,0,0,Scroll up;50;300;20,Scrolling up inside a band
+Dialogue: 0,0:00:15.00,0:00:20.00,Default,,0,0,0,Scroll down;300;50;30,Scrolling down

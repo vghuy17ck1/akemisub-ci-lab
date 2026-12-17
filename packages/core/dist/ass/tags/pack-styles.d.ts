@@ -1,0 +1,33 @@
+import type { AssStyleRecord } from '../model.js';
+export interface PackedAssStyles {
+    readonly count: number;
+    readonly primaryColour: Uint32Array;
+    readonly secondaryColour: Uint32Array;
+    readonly outlineColour: Uint32Array;
+    readonly backColour: Uint32Array;
+    readonly flags: Int32Array;
+    readonly underline: Int32Array;
+    readonly strikeOut: Int32Array;
+    readonly fontSize: Float64Array;
+    readonly fontFamilyId: Int32Array;
+    readonly fontVertical: Uint8Array;
+    readonly bold: Int32Array;
+    readonly italic: Int32Array;
+    readonly fontBold: Uint32Array;
+    readonly fontItalic: Uint32Array;
+    readonly borderStyle: Int32Array;
+    readonly outline: Float64Array;
+    readonly scaleX: Float64Array;
+    readonly scaleY: Float64Array;
+    readonly spacing: Float64Array;
+    readonly blur: Float64Array;
+    readonly shadow: Float64Array;
+    readonly angle: Float64Array;
+    readonly encoding: Int32Array;
+    readonly alignment: Int32Array;
+    readonly justify: Int32Array;
+    readonly marginL: Int32Array;
+    readonly marginR: Int32Array;
+    readonly marginV: Int32Array;
+}
+export declare function packStyles(records: readonly AssStyleRecord[], internString: (str: string) => number): PackedAssStyles;

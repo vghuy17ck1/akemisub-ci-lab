@@ -1,0 +1,43 @@
+{
+  "name": "@akemisub/element",
+  "version": "1.0.0-rc.1",
+  "description": "<akemisub-overlay> custom element for akemisub subtitles.",
+  "keywords": [
+    "custom-element",
+    "subtitles",
+    "ass",
+    "webvtt"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/akemisub.git",
+    "directory": "packages/element"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/define.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./define": {
+      "types": "./dist/define.d.ts",
+      "default": "./dist/define.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@akemisub/core": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ]
+}

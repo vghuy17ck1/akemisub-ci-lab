@@ -1,0 +1,21 @@
+<!-- <akemisub-overlay> in plain HTML. Import the defining module once, anywhere on the page. -->
+<script type="module">
+  import '@akemisub/element/define';
+</script>
+
+<!-- Wrapping form: the overlay covers the video inside it -->
+<akemisub-overlay src="captions.vtt" language="en">
+  <video src="movie.mp4" controls></video>
+</akemisub-overlay>
+
+<!-- With `for`: the overlay covers the video with that id, wherever it is -->
+<video id="movie" src="movie.mp4" controls></video>
+<akemisub-overlay for="movie" src="captions.ass" default-family="Lato"></akemisub-overlay>
+
+<script type="module">
+  // Buffers and advanced options are properties, not attributes
+  const overlay = document.querySelector('akemisub-overlay[for]');
+  overlay.fonts = [{ name: 'Lato', data: await (await fetch('Lato-Regular.ttf')).arrayBuffer() }];
+  overlay.options = { margins: { top: 0, bottom: 20, left: 0, right: 0 } };
+  overlay.addEventListener('akemisub-font-missing', (event) => console.warn(event.detail.family));
+</script>

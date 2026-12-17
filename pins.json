@@ -1,0 +1,166 @@
+{
+  "$comment": "Non-npm pins. npm versions live in the catalog in pnpm-workspace.yaml.",
+  "references": {
+    "libass": {
+      "repo": "https://github.com/libass/libass",
+      "commit": "2a8a567"
+    },
+    "harfrust": {
+      "repo": "https://github.com/harfbuzz/harfrust",
+      "commit": "e55117d",
+      "version": "0.15.0"
+    },
+    "fontations": {
+      "repo": "https://github.com/googlefonts/fontations",
+      "commit": "e5e7f43"
+    },
+    "unicode-bidi": {
+      "repo": "https://github.com/servo/unicode-bidi",
+      "commit": "9a8c7b0"
+    },
+    "jassub": {
+      "repo": "https://github.com/ThaUnknown/jassub",
+      "commit": "ed0edc7"
+    },
+    "media-captions": {
+      "repo": "https://github.com/ktt45678/media-captions",
+      "commit": "7e1e0bd"
+    },
+    "video.js": {
+      "repo": "https://github.com/videojs/video.js",
+      "commit": "e73e903"
+    },
+    "subframe": {
+      "repo": "https://github.com/wiedymi/subframe",
+      "commit": "4800f95"
+    },
+    "subforge": {
+      "repo": "https://github.com/wiedymi/subforge",
+      "commit": "d5ee984"
+    },
+    "brotli": {
+      "repo": "https://github.com/google/brotli",
+      "commit": "db24a98",
+      "version": "1.2.1"
+    },
+    "woff2": {
+      "repo": "https://github.com/google/woff2",
+      "commit": "7b67e12"
+    }
+  },
+  "ffmpeg": {
+    "$comment": "Native libass oracle. Windows build from vghuy17ck1/FFmpeg-Builds-SVT-AV1-Tritium; check `ffmpeg -version` and the libass commit in the verbose log.",
+    "version": "N-128912-g09382db7f5-20261115",
+    "build": "https://github.com/vghuy17ck1/FFmpeg-Builds-SVT-AV1-Tritium/releases (2026-11-15)",
+    "libass": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+    "freetype": "2.15.0",
+    "freetypeCommit": "4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415",
+    "freetypeWithHarfbuzz": true,
+    "harfbuzz": "15.0.0",
+    "fribidi": "1.0.17"
+  },
+  "unicode": {
+    "$comment": "UCD files for scripts/gen-unicode-data.ts. The version HarfRust e55117d uses.",
+    "version": "18.0.0",
+    "base": "https://www.unicode.org/Public/18.0.0/ucd",
+    "files": {
+      "UnicodeData.txt": "0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950",
+      "Scripts.txt": "0071fd81b6aeae25f6e8bce8efec3066a6476a91b49bdb2f52dc76e817862a6a",
+      "PropertyValueAliases.txt": "06c4c8eaf7b0bf34abe73b113da1215bd784ac254d4c223600b90267caa4bbbd",
+      "DerivedNormalizationProps.txt": "98ac7f67d985fe781e317f6182e885e94cabb0c314769e6dd73e48b226931ccd",
+      "BidiMirroring.txt": "cd54810ebf52f0e61a730c8b9cb25975de6c85f6d788a559b416afd548923fd6",
+      "emoji/emoji-data.txt": "80d00f8e616a0ef27fd6b8de3b758c06383b5d917e2977709578e68baf733bf1",
+      "ArabicShaping.txt": "8ccde4ebd070500a68e8bcb9d5514522fb0bebe57b9ebad3ff925b8e1e669f83",
+      "extracted/DerivedBidiClass.txt": "d9e23222522551348ea1ccfbb4f62efbf98982afb95840f8959c08ed992c5607",
+      "BidiBrackets.txt": "4b3b62e4a14b84ee752808c810c602534921c09a4a1bf78cfbee566d66c125b3",
+      "BidiTest.txt": "9af2f882a4ab50912e388f069a673b94eacd82fa6d07d20a3ff7f3c759e905aa",
+      "BidiCharacterTest.txt": "045b24d2c8ab066951bd32fe8c6b4de34647f72b5b1c7df0265f24ab53573e01"
+    }
+  },
+  "oracle": {
+    "$comment": "FreeType, HarfBuzz, FriBidi and libass for test-suite/oracle: exact ffmpeg target commits/versions built from source by install_freetype.py and install_libass.py.",
+    "freetype": "2.15.0",
+    "freetypeCommit": "4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415",
+    "harfbuzz": "15.0.0",
+    "fribidi": "1.0.17",
+    "libassCommit": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+    "sources": {
+      "harfbuzz": {
+        "url": "https://github.com/harfbuzz/harfbuzz/releases/download/15.0.0/harfbuzz-15.0.0.tar.xz",
+        "sha256": "968536e9abd782f07f7954044c0c4020199fcdd39b41d221ec42d2a3be4a44df"
+      },
+      "freetype": {
+        "url": "https://github.com/freetype/freetype/archive/4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415.tar.gz",
+        "sha256": "fda0f8f46b11c059e036ec776c2e18d1cd18a9db48136b563cad12e16a2e62c9"
+      },
+      "fribidi": {
+        "url": "https://github.com/fribidi/fribidi/releases/download/v1.0.17/fribidi-1.0.17.tar.xz",
+        "sha256": "6949dcde27d41cebad1fd741fcafc36d55a1020d2d872d4a6eb3914caabbada2"
+      },
+      "libass": {
+        "url": "https://github.com/libass/libass/archive/f61db567e6593df3470e91594bcd4ad2d0473aff.tar.gz",
+        "sha256": "edb3e866ca9394152484bc9a83b68a395f5c9052ae0dc502e4100035c250330b"
+      }
+    }
+  },
+  "assets": {
+    "libass-tests": {
+      "repo": "https://github.com/libass/libass-tests",
+      "commit": "205c63e601ad21f195528d1b1f112d9c542064d3"
+    },
+    "harfrust-tests": {
+      "$comment": "Fonts for the converted HarfRust shaping tests; only harfrust/tests/fonts is checked out.",
+      "repo": "https://github.com/harfbuzz/harfrust",
+      "commit": "e55117d6046cfe9238096857cbf89fd956b98eec"
+    },
+    "jassub-tests": {
+      "$comment": "JASSUB test scripts and fonts for the font selection gate; only test/fixtures is checked out.",
+      "repo": "https://github.com/ThaUnknown/jassub",
+      "commit": "ed0edc71b5cef775f4b39d80a8f3f22ce5baad77"
+    },
+    "kamplex-catalog": {
+      "$comment": "Small single-file sample + index files from KamPlex-Site/subtitle-fonts for @akemisub/font-index tests (never clone whole).",
+      "repo": "https://github.com/KamPlex-Site/subtitle-fonts",
+      "commit": "2519bc9ebbb50dd1bd818a61f46ec1b193711445",
+      "files": {
+        "fonts.json": "8fc5e25088b66bd350061c477a08bd0a29cdd12bd0a8d4abf06e5732170f3391",
+        "fonts.min.json": "4d8642568ac97badd5acf2433d52239319d55aa0c00a2b82e49784dd7950869c",
+        "woff2/EPSON-cseeeACl-Regular.woff2": "b2a3ae375eede1b01dc426d60aa620bed73b8381efe91b377e21a5008e839ee5",
+        "woff2/Hannotate-SC-Bold.woff2": "3e2f40ff35e1678725350af503c58ca084191d02373924189c4c9a3c6d59f5a7",
+        "woff2/Kozuka-Gothic-Pro-M-Regular.woff2": "520d5aa69e014521b63bf26a234266b3e2af4b9af37fa944e6d764c0a4f5dd0a",
+        "woff2/Times-New-Roman-Italic.woff2": "c13c82a45b224ddbe297404803ae732b54fceffdbb6043ee4e5dce9fe143d4c5",
+        "woff2/Garamond-Bold.woff2": "2d4164654d1d34dacce1f87039546fab0ca55e03af79e632365e4c166f87402c",
+        "woff2/UTM-Kabel-KT-Regular.woff2": "2585ae7e7d0ac73e6c4ffa6e31a9ccfcecdac75417ad6144b36eec5490322a42",
+        "woff2/San-Francisco-Text-SemBd-Regular.woff2": "95e371ba54add911281ae149032ff3f8d2821f8303b12c3d290d92ba4ca1435d",
+        "woff2/Arno-Pro-Regular.woff2": "158e9f8d85595b2922aa112640be62712cc689102658d4859d6797c0a78b4a6c"
+      }
+    }
+  },
+  "llvm": {
+    "$comment": "LLVM release whose clang and wasm-ld build @akemisub/wasm-ass (scripts/build-wasm-ass.ts). Only the listed members are unpacked, into a cache outside the repo. sha256 is the digest GitHub publishes for the asset, checked against a local download.",
+    "version": "23.1.6",
+    "release": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6",
+    "platforms": {
+      "win32-x64": {
+        "archive": "clang+llvm-23.1.6-x86_64-pc-windows-msvc.tar.xz",
+        "sha256": "16af05919cf36958dfb4ddaa4fc4d9d4ff577f5daeb76bc112ea49cd8ced82b2",
+        "root": "clang+llvm-23.1.6-x86_64-pc-windows-msvc",
+        "clang": "bin/clang.exe",
+        "members": ["bin/clang.exe", "bin/wasm-ld.exe", "lib/clang/23/include"]
+      },
+      "linux-x64": {
+        "archive": "LLVM-23.1.6-Linux-X64.tar.xz",
+        "sha256": "bd4d1c434ff69ef06d19e7934c04708da677e5f2eb51f5bcf052ab91818f0094",
+        "root": "LLVM-23.1.6-Linux-X64",
+        "clang": "bin/clang",
+        "members": ["bin/clang", "bin/clang-23", "bin/lld", "bin/wasm-ld", "lib/clang/23/include"]
+      }
+    }
+  },
+  "harfbuzzWasm": {
+    "$comment": "harfbuzz.wasm shipped in @akemisub/shaper-harfbuzz, copied from the harfbuzzjs version in the pnpm catalog by scripts/copy-harfbuzz-wasm.ts.",
+    "harfbuzzjs": "1.6.4",
+    "harfbuzz": "15.0.0",
+    "sha256": "6eeed8e1bc9ad7773038e48ff8f9e07e0ad228572c594b45e5357e9c2f7a0b2e"
+  }
+}

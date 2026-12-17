@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+LayoutResX: 640
+LayoutResY: 360
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: None
+Kerning: no
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Lato,48,&H00FFFFFF,&H00FFFFFF,&H00402020,&H80000000,0,0,0,0,100,100,0,0,3,4,3,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(40,40)}Box AV Wa
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(40,130)\frz8\bord8\shad0}Box rotated
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(40,230)\xbord10\ybord2\shad4\1a&H80&}Box shadow

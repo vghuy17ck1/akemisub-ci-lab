@@ -1,0 +1,27 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: None
+Kerning: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Lato,26,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,2,2,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,{\pos(320,180)}Centered pos bottom anchor
+Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\an7\pos(15.5,20.25)}Top left pos with fractions\Nsecond line
+Dialogue: 0,0:00:02.00,0:00:03.00,Default,,0,0,0,,{\an5\move(100,100,500,300)}Moving text
+Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,{\an9\move(600,40,300,200,200,700)}Timed move
+Dialogue: 0,0:00:04.00,0:00:05.00,Default,,0,0,0,,{\an2\pos(320,300)\org(100,100)\frz30}Rotated around org
+Dialogue: 0,0:00:05.00,0:00:06.00,Default,,0,0,0,,{\an1\pos(40,320)\fay0.2}Baseline shear with fay {\fay-0.1}and back
+Dialogue: 0,0:00:06.00,0:00:07.00,Default,,0,0,0,,{\an4\pos(30,180)\fscx150\fscy70\fsp3}Scaled spaced {\i1}italic{\i0} upright
+Dialogue: 0,0:00:07.00,0:00:08.00,Default,,0,0,0,,{\an5\pos(320,180)\p1}m 0 0 l 100 0 100 50 0 50{\p0} Drawing then text
+Dialogue: 0,0:00:08.00,0:00:09.00,Default,,0,0,0,,{\an7\pos(50,50)\p2\pbo-40}m 0 0 l 200 0 200 100 0 100{\p0}Text after scaled drawing
+Dialogue: 0,0:00:09.00,0:00:10.00,Default,,0,0,0,,{\an3\pos(600,340)\bord6\shad4\xshad-3}Thick borders {\bord1}thin{\fs40} large
+Dialogue: 0,0:00:10.00,0:00:11.00,Default,,0,0,0,,{\an8\pos(320,30)\frx20\fry-15\fax0.3}Tilted text shifts\Nsecond line
+Dialogue: 0,0:00:11.00,0:00:12.00,Default,,0,0,0,,{\an5\pos(320,180)\fscx0}Zero scale is skipped

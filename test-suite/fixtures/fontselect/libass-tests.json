@@ -1,0 +1,1616 @@
+{
+ "ffmpeg": {
+  "version": "N-128912-g09382db7f5-20261115",
+  "libass": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+  "freetype": "2.15.0",
+  "harfbuzz": "15.0.0",
+  "fribidi": "1.0.17",
+  "build": "https://github.com/vghuy17ck1/FFmpeg-Builds-SVT-AV1-Tritium/releases (2026-11-15)"
+ },
+ "cases": [
+  {
+   "group": "blurs",
+   "name": "be",
+   "fonts": [
+    "Aileron-Regular.otf"
+   ],
+   "requests": [
+    {
+     "family": "Aileron",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Aileron-Regular",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "blurs",
+   "name": "blur+t",
+   "fonts": [
+    "Aileron-Regular.otf"
+   ],
+   "requests": [
+    {
+     "family": "Aileron",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Aileron-Regular",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "blurs-anamorphic",
+   "name": "blur",
+   "fonts": [
+    "Aileron-Regular.otf"
+   ],
+   "requests": [
+    {
+     "family": "Aileron",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Aileron-Regular",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "draw-images",
+   "name": "drawImg",
+   "fonts": [
+    "Arimo-Regular.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "embedded-font",
+   "name": "efont",
+   "fonts": [],
+   "requests": [
+    {
+     "family": "wow",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "abcdesuchfont",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "faux-italics",
+   "name": "cff",
+   "fonts": [
+    "FansubBlock-CFF.otf",
+    "fansubBlock.ttf"
+   ],
+   "requests": [
+    {
+     "family": "FansubBlock-CFF",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "FansubBlock-CFF",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "faux-italics",
+   "name": "truetype",
+   "fonts": [
+    "FansubBlock-CFF.otf",
+    "fansubBlock.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Fansub Block",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "FansubBlock",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "big5-hkscs",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "文鼎新藝體",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SingYi-Ultra",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "legacy-arabic-simplified",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Simplified Arabic",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SimplifiedArabic",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "legacy-arabic-traditional",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "AGA Cairo Regular",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AGA-CairoRegular",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "shiftjis",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "麗流隷書",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "麗流隷書",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "symbol-first-char-0x0000",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Baoloc",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Baoloc-Bold-Italic",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "font_nonunicode",
+   "name": "symbol-first-char-0xF000",
+   "fonts": [
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "AG_Matura_C",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AGMaturaC",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "implicit-pos",
+   "name": "bordercollision",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "implicit-pos",
+   "name": "shift-dir",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "karaoke",
+   "name": "216-vertical",
+   "fonts": [
+    "Arimo-Bold.ttf",
+    "Arimo-Regular.ttf",
+    "IPAexGothic.ttf"
+   ],
+   "requests": [
+    {
+     "family": "IPAexGothic",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "IPAexGothic",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "karaoke",
+   "name": "357-k-and-kf-desynced",
+   "fonts": [
+    "Arimo-Bold.ttf",
+    "Arimo-Regular.ttf",
+    "IPAexGothic.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "karaoke",
+   "name": "karaoke-and-runsplits",
+   "fonts": [
+    "Arimo-Bold.ttf",
+    "Arimo-Regular.ttf",
+    "IPAexGothic.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "ffmpeg",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "ffmpeg_legacy2+sbas",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "ffmpeg_legacy2",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "ffmpeg_legacy3",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "ffmpeg_legacy4",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaled-border-default",
+   "name": "not-ffmpeg",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaling_playres",
+   "name": "playresx_sbas-no",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "scaling_playres",
+   "name": "playresx_sbas-yes",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "screen-edges",
+   "name": "run-origin",
+   "fonts": [
+    "Arimo-Regular.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "screen-edges",
+   "name": "screen-edges",
+   "fonts": [
+    "Arimo-Regular.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "ssa",
+   "name": "alpha",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "ssa",
+   "name": "effect-delay",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "token-parsing",
+   "name": "trimming",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "v4++",
+   "name": "kt",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "vsf-quirks-var",
+   "name": "alpha-clipping",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "zero-area",
+   "name": "zero-area",
+   "fonts": [
+    "DejaVuSans.ttf"
+   ],
+   "requests": [
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "stage",
+   "name": "requests",
+   "fonts": [
+    "Aileron-Regular.otf",
+    "Amiri-Regular.ttf",
+    "Arimo-Bold.ttf",
+    "Arimo-Regular.ttf",
+    "big5-hkscs_SingYi-Ultra.ttf",
+    "DejaVuSans.ttf",
+    "FansubBlock-CFF.otf",
+    "fansubBlock.ttf",
+    "IPAexGothic.ttf",
+    "Lato-Regular.ttf",
+    "legacy-arabic-simplified-SimplifiedArabic.ttf",
+    "legacy-arabic-traditional-AGACairoRegular.ttf",
+    "NotoNaskhArabic-Regular.ttf",
+    "NotoSansBengali-Regular.ttf",
+    "NotoSansDevanagari-Regular.ttf",
+    "NotoSansGujarati-Regular.ttf",
+    "NotoSansHebrew-Regular.ttf",
+    "NotoSansKhmer-Regular.ttf",
+    "NotoSansMyanmar-Regular.ttf",
+    "NotoSansSC-SmokeSubset-Regular.ttf",
+    "NotoSansSinhala-Regular.ttf",
+    "NotoSansTamil-Regular.ttf",
+    "NotoSansTelugu-Regular.ttf",
+    "NotoSansThai-Regular.ttf",
+    "shiftjis_Reishoreiryu.ttf",
+    "SourceSans3-Regular.otf",
+    "symbol-first-char-0x0000-Baoloc.ttf",
+    "symbol-first-char-0xF000-AGMaturaC.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 700,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "arimo",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "ARIMO",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "ARIMO",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 100,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 500,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 550,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 600,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 900,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "Arimo",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo Bold",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arimo-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo-Bold",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arimo-Bold",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Arial-BoldMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Aileron",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Aileron-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Aileron-Regular",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Aileron-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Fansub Block CFF",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "FansubBlock-CFF",
+     "faceIndex": 0
+    },
+    {
+     "family": "Fansub Block CFF",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 112,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "FansubBlock-CFF",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "FansubBlock-CFF",
+     "faceIndex": 0
+    },
+    {
+     "family": "FansubBlock-CFF",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 113,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Fansub Block",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "FansubBlock",
+     "faceIndex": 0
+    },
+    {
+     "family": "Fansub Block",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 114,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Source Sans 3",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SourceSans3-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "SourceSans3-Regular",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SourceSans3-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Source Sans 3 Regular",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 700,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato-Regular",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Sans Hebrew Thin",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "NotoSansHebrew-Thin",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Sans Hebrew Thin",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "NotoSansHebrew-Thin",
+     "faceIndex": 0
+    },
+    {
+     "family": "DejaVu Sans",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "DejaVuSans",
+     "faceIndex": 0
+    },
+    {
+     "family": "IPAexGothic",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "IPAexGothic",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Sans SC Thin",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "NotoSansSC-Thin",
+     "faceIndex": 0
+    },
+    {
+     "family": "Amiri",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Amiri-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Naskh Arabic",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "NotoNaskhArabic-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Naskh Arabic",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "NotoNaskhArabic-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Noto Sans Thai",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "NotoSansThai-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Symbol",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SymbolMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Baoloc",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Baoloc-Bold-Italic",
+     "faceIndex": 0
+    },
+    {
+     "family": "AG_Matura_C",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AGMaturaC",
+     "faceIndex": 0
+    },
+    {
+     "family": "麗流隷書",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "麗流隷書",
+     "faceIndex": 0
+    },
+    {
+     "family": "文鼎新藝體",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SingYi-Ultra",
+     "faceIndex": 0
+    },
+    {
+     "family": "Simplified Arabic",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "SimplifiedArabic",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 26085,
+     "chosen": "YuGothicUI-Semibold",
+     "faceIndex": 2
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "Kusriya S2 OP1v3.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "FOT-TsukuCOldMin Pr6N R",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "TsukuCOldMinPr6N-R",
+     "faceIndex": 0
+    },
+    {
+     "family": "Rough Flowers",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "beastars.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Franklin Gothic Book",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "FranklinGothic-Book",
+     "faceIndex": 0
+    },
+    {
+     "family": "Franklin Gothic Book",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "FranklinGothic-Book",
+     "faceIndex": 0
+    },
+    {
+     "family": "Architext",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Architext",
+     "faceIndex": 0
+    },
+    {
+     "family": "Architext",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Architext",
+     "faceIndex": 0
+    },
+    {
+     "family": "Allison Script",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AllisonScript-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Allison Script",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AllisonScript-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "CHAWP",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "CHAWP",
+     "faceIndex": 0
+    },
+    {
+     "family": "CHAWP",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "CHAWP",
+     "faceIndex": 0
+    },
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "example.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Roboto Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Roboto-Medium",
+     "faceIndex": 0
+    },
+    {
+     "family": "Times New Roman",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "TimesNewRomanPSMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Roboto Medium",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Roboto-Medium",
+     "faceIndex": 0
+    },
+    {
+     "family": "Roboto Medium",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "Roboto-Medium",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "font-fallback-missing.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 26085,
+     "chosen": "YuGothicUI-Semibold",
+     "faceIndex": 2
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "font-fallback-present.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "test.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Times New Roman",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "TimesNewRomanPSMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arial",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 100,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/collisions-1000.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/dense-blur.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/long-text.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/many-fonts.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Gandhi Sans",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "GandhiSans-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Allison Script",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AllisonScript-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Chawp",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "CHAWP",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/missing-fonts.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 26085,
+     "chosen": "YuGothicUI-Semibold",
+     "faceIndex": 2
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/static-many.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    }
+   ]
+  },
+  {
+   "group": "jassub",
+   "name": "perf/timed-many.ass",
+   "fonts": [
+    "AllisonScript.otf",
+    "Architext.ttf",
+    "Arial.ttf",
+    "AveriaSerifSimpleLight.ttf",
+    "CHAWP.otf",
+    "FOT-TsukuCOldMinPr6N R.otf",
+    "FranklinGothicBook.ttf",
+    "GandhiSans-Bold.otf",
+    "Lato-Regular.ttf",
+    "Roboto.ttf"
+   ],
+   "requests": [
+    {
+     "family": "Slate Pro Medium",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Arial",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "ArialMT",
+     "faceIndex": 0
+    },
+    {
+     "family": "Lato",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "Lato-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Gandhi Sans",
+     "bold": 700,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "GandhiSans-Bold",
+     "faceIndex": 0
+    },
+    {
+     "family": "Allison Script",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "AllisonScript-Regular",
+     "faceIndex": 0
+    },
+    {
+     "family": "Chawp",
+     "bold": 400,
+     "italic": 0,
+     "codepoint": 0,
+     "chosen": "CHAWP",
+     "faceIndex": 0
+    }
+   ]
+  }
+ ]
+}

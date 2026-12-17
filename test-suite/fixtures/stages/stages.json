@@ -1,0 +1,210 @@
+{
+  "$comment": "One-event fixtures in feature order. Size, fonts and times are in refs.json. `cpu` is the grade the CPU path must reach. The spike stages are the raster spike cases (spikes/raster/run.mjs).",
+  "stages": [
+    {
+      "name": "00-plain",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "01-frz",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "02-frx",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "03-fry",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "04-fax",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "05-fay",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "06-org",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "07-fscx-fscy",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "08-transform-mix",
+      "feature": "transform",
+      "cpu": "SAME"
+    },
+    {
+      "name": "10-spike-case0",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "11-spike-case1",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "12-spike-case2",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "13-spike-case3",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "14-spike-case4",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "15-spike-case5",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "16-spike-case6",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "17-spike-case7",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "18-spike-case8",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "19-spike-case9",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "20-spike-case10",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "21-spike-case11",
+      "feature": "plain",
+      "cpu": "SAME"
+    },
+    {
+      "name": "22-border",
+      "feature": "border",
+      "cpu": "SAME"
+    },
+    {
+      "name": "23-blur",
+      "feature": "blur",
+      "cpu": "SAME"
+    },
+    {
+      "name": "24-shadow",
+      "feature": "shadow",
+      "cpu": "SAME"
+    },
+    {
+      "name": "25-karaoke-k",
+      "feature": "karaoke",
+      "cpu": "SAME"
+    },
+    {
+      "name": "26-karaoke-kf",
+      "feature": "karaoke",
+      "cpu": "SAME"
+    },
+    {
+      "name": "27-karaoke-ko",
+      "feature": "karaoke",
+      "cpu": "SAME"
+    },
+    {
+      "name": "28-clip-rect",
+      "feature": "clip",
+      "cpu": "SAME"
+    },
+    {
+      "name": "29-iclip-rect",
+      "feature": "clip",
+      "cpu": "SAME"
+    },
+    {
+      "name": "30-clip-vector",
+      "feature": "clip",
+      "cpu": "SAME"
+    },
+    {
+      "name": "31-iclip-vector",
+      "feature": "clip",
+      "cpu": "SAME"
+    },
+    {
+      "name": "32-fade",
+      "feature": "fade",
+      "cpu": "SAME"
+    },
+    {
+      "name": "33-wrap",
+      "feature": "wrap",
+      "cpu": "SAME"
+    },
+    {
+      "name": "34-bidi",
+      "feature": "bidi",
+      "cpu": "SAME"
+    },
+    {
+      "name": "35-cjk",
+      "feature": "cjk",
+      "cpu": "SAME"
+    },
+    {
+      "name": "36-border-style-3",
+      "feature": "border style",
+      "cpu": "SAME"
+    },
+    {
+      "name": "37-border-style-4",
+      "feature": "border style",
+      "cpu": "SAME"
+    },
+    {
+      "name": "38-directional-blur",
+      "feature": "blur",
+      "cpu": "SAME"
+    },
+    {
+      "name": "39-transparent-fill",
+      "feature": "alpha",
+      "cpu": "SAME"
+    },
+    {
+      "name": "40-semi-fill",
+      "feature": "alpha",
+      "cpu": "SAME"
+    },
+    {
+      "name": "41-fade-opaque",
+      "feature": "alpha",
+      "cpu": "SAME"
+    }
+  ]
+}

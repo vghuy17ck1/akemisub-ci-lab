@@ -1,0 +1,12 @@
+export declare const USE_TRANS_KEYS: Uint8Array<ArrayBuffer>;
+export declare const USE_CHAR_CLASS: Int8Array<ArrayBuffer>;
+export declare const USE_INDEX_OFFSETS: Int16Array<ArrayBuffer>;
+export declare const USE_INDICES: Int16Array<ArrayBuffer>;
+export declare const USE_INDEX_DEFAULTS: Int16Array<ArrayBuffer>;
+export declare const USE_COND_TARGS: Int8Array<ArrayBuffer>;
+export declare const USE_COND_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const USE_TO_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const USE_FROM_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const USE_EOF_TRANS: Int16Array<ArrayBuffer>;
+export declare const USE_START = 1;
+export declare const USE_FIRST_FINAL = 1;

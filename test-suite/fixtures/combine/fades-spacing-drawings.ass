@@ -1,0 +1,27 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: None
+Kerning: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Lato,40,&H00FFFFFF,&H000000FF,&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,2,2,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,10)\fad(1000,1000)}Fade in out
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,60)\fade(255,0,255,500,2000,3000,4500)}Complex fade
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,110)\fsp6}Spacing six
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,160)\fsp-2\bord1}Tight spacing
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,210)\fsp1.5\frz-6}Rot fsp
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(330,10)\p1}m 0 0 l 60 0 60 40 0 40
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(420,10)\p1\bord3\shad0}m 0 0 b 40 -20 80 20 100 0 l 100 50 50 80 0 50
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(330,110)\p2\bord1}m 0 0 l 30 0 30 30 0 30 m 8 8 l 22 8 22 22 8 22
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(330,170)\frz25\p1\bord2}m 0 0 s 50 0 50 50 0 50 -20 25 c
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(20,260)\bord3\k30}Ka{\k40}ra{\kf60}o{\ko50}ke
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(330,260)\fscx60\fscy120\bord2}Narrow tall
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\pos(330,310)\fs14\bord1}Tiny text with border

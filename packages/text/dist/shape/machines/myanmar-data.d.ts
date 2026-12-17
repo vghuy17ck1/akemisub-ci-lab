@@ -1,0 +1,12 @@
+export declare const MYANMAR_TRANS_KEYS: Uint8Array<ArrayBuffer>;
+export declare const MYANMAR_CHAR_CLASS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_INDEX_OFFSETS: Int16Array<ArrayBuffer>;
+export declare const MYANMAR_INDICES: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_INDEX_DEFAULTS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_COND_TARGS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_COND_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_TO_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_FROM_STATE_ACTIONS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_EOF_TRANS: Int8Array<ArrayBuffer>;
+export declare const MYANMAR_START = 0;
+export declare const MYANMAR_FIRST_FINAL = 0;

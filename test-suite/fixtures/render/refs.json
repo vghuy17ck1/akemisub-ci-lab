@@ -1,0 +1,33 @@
+{
+  "ffmpeg": {
+    "version": "N-128912-g09382db7f5-20261115",
+    "libass": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+    "freetype": "2.15.0",
+    "harfbuzz": "15.0.0",
+    "fribidi": "1.0.17",
+    "build": "https://github.com/vghuy17ck1/FFmpeg-Builds-SVT-AV1-Tritium/releases (2026-11-15)"
+  },
+  "cases": {
+    "hebrew-advances": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "NotoSansHebrew-Regular.ttf"
+      ],
+      "timesMs": [
+        0,
+        4999
+      ]
+    },
+    "lato-kerning-off": {
+      "width": 640,
+      "height": 200,
+      "fonts": [
+        "Lato-Regular.ttf"
+      ],
+      "timesMs": [
+        0
+      ]
+    }
+  }
+}
