@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server } from 'vitest/browser';
 import { type MountedPlayer, mount } from '../examples/videojs/mount.ts';
 import { primeCanvases } from '../src/browser-engine.ts';
+import { canReadCanvas } from '../src/gpu-features.ts';
 import { DASH_URL, HLS_URL, hlsSupported } from '../src/stream-players.ts';
 import {
   canLoadTestVideo,
@@ -71,6 +72,18 @@ function choose(p: MountedPlayer, label: string | null): void {
   state(p).selectSubtitlesTrack((entry as { id: string }).id);
 }
 
+// hls.js sets the modes of the tracks while it starts, and can undo a choice made at that time
+async function chooseOnceStarted(p: MountedPlayer, label: string): Promise<void> {
+  await expect
+    .poll(
+      () => {
+        choose(p, label);
+        return state(p).textTrackList.find((t) => t.label === label)?.mode;
+      },
+      { timeout: 10_000 },
+    )
+    .toBe('showing');
+}
 const video = (p: MountedPlayer) => p.media.target;
 const canvasOf = (p: MountedPlayer) =>
   p.overlay.shadowRoot?.querySelector('canvas') as HTMLCanvasElement;
@@ -97,14 +110,14 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
   }, async () => {
     const p = await open('hlsjs-video', HLS_URL);
     await expect.poll(() => state(p).textTrackList.length, { timeout: 10_000 }).toBeGreaterThan(1);
-    choose(p, 'Japanese ASS');
+    await chooseOnceStarted(p, 'Japanese ASS');
     const engine = await engineOf(p);
     await expect.poll(() => state(p).subtitlesShowing).toBe(true);
     await expect.poll(() => p.overlay.src, { timeout: 10_000 }).toBeTruthy();
     await seekTo(video(p), 0.75);
     await settle(engine);
     await primeCanvases([canvasOf(p)]);
-    expect(lit(canvasOf(p))).toBeGreaterThan(0);
+    if (canReadCanvas()) expect(lit(canvasOf(p))).toBeGreaterThan(0);
     // the recipe only reads the modes: the menu's choice is what the player shows
     expect(state(p).textTrackList.find((t) => t.label === 'Japanese ASS')?.mode).toBe('showing');
 
@@ -113,7 +126,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
     await expect.poll(() => p.overlay.src, { timeout: 10_000 }).toBeUndefined();
     await seekTo(video(p), 0.8);
     await settle(engine);
-    expect(lit(canvasOf(p))).toBe(0);
+    if (canReadCanvas()) expect(lit(canvasOf(p))).toBe(0);
     // none of the tracks was set to `hidden`
     expect([...video(p).textTracks].map((t) => t.mode)).not.toContain('hidden');
   });
@@ -121,7 +134,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
   it('gives the fallback cues to the selected placeholder', { timeout: TIMEOUT }, async () => {
     const p = await open('hlsjs-video', HLS_URL);
     await expect.poll(() => state(p).textTrackList.length, { timeout: 10_000 }).toBeGreaterThan(1);
-    choose(p, 'Other ASS');
+    await chooseOnceStarted(p, 'Other ASS');
     const engine = await engineOf(p);
     await expect.poll(() => p.overlay.src, { timeout: 10_000 }).toBeTruthy();
     const sources: string[] = [];
@@ -138,7 +151,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
   }, async () => {
     const p = await open('hlsjs-video', HLS_URL);
     await expect.poll(() => state(p).textTrackList.length, { timeout: 10_000 }).toBeGreaterThan(2);
-    choose(p, 'Japanese');
+    await chooseOnceStarted(p, 'Japanese');
     await engineOf(p);
     await expect.poll(() => p.overlay.track?.label, { timeout: 10_000 }).toBe('Japanese');
     // the engine hides the native cues once its select call to the worker has returned, which is

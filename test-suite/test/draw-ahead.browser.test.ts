@@ -9,7 +9,7 @@ import {
   readCanvas,
   WorkerTracker,
 } from '../src/browser-engine.ts';
-import { loadSource, videoUrl } from '../src/video-fixture.ts';
+import { loadSource, seekTo, videoUrl } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
@@ -122,8 +122,9 @@ describe.runIf(supported)('drawing ahead on a 23.976 fps video', () => {
     driver.destroy();
 
     for (const stopAt of [0.9, 1.7, 2.5]) {
-      video.currentTime = 0.1;
-      await video.play();
+      await seekTo(video, 0.1);
+      // not awaited: this promise can stay pending while the video plays
+      void video.play().catch(() => {});
       await expect.poll(() => video.currentTime, { timeout: 5000 }).toBeGreaterThan(stopAt);
       video.pause();
       await expect

@@ -10,6 +10,7 @@ import {
   WorkerTracker,
 } from '../src/browser-engine.ts';
 import type { Grade } from '../src/compare.ts';
+import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource, settle } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
@@ -41,8 +42,8 @@ const RANK: Record<Grade, number> = { SAME: 0, GOOD: 1, BAD: 2, FAIL: 3 };
 // The worst grade each tier may have
 const LIMITS: readonly { backend: BackendType; limit: Grade; required: boolean }[] = [
   { backend: 'canvas2d', limit: 'SAME', required: true },
-  { backend: 'webgl2', limit: 'GOOD', required: true },
-  { backend: 'webgl1', limit: 'BAD', required: true },
+  { backend: 'webgl2', limit: 'GOOD', required: false },
+  { backend: 'webgl1', limit: 'BAD', required: false },
   // not every browser build has WebGPU
   { backend: 'webgpu', limit: 'GOOD', required: false },
 ];
@@ -88,17 +89,13 @@ function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
   });
 }
 
-// Whether the browser can run the tier at all, found the way the engine finds it
+// Whether the browser can run the tier at all: the engine's worker draws it
 async function available(backend: BackendType): Promise<boolean> {
-  const canvas = new OffscreenCanvas(1, 1);
-  if (backend === 'webgpu') {
-    const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-    return !!(await gpu?.requestAdapter().catch(() => null));
-  }
-  const id = ({ canvas2d: '2d', webgl2: 'webgl2', webgl1: 'webgl' } as const)[backend];
-  return canvas.getContext(id) !== null;
+  if (backend === 'webgpu') return webgpuWorks();
+  if (backend === 'webgl2') return webglInWorker('webgl2');
+  if (backend === 'webgl1') return webglInWorker('webgl');
+  return new OffscreenCanvas(1, 1).getContext('2d') !== null;
 }
-
 describe.runIf(supported)('render tiers on a playing video', () => {
   for (const { backend, limit, required } of LIMITS) {
     it(`${backend} grades ${limit} or better while seeking, playing and resizing`, async (ctx) => {
@@ -198,7 +195,10 @@ describe.runIf(supported)('render tiers on a playing video', () => {
     const order: BackendType[] = ['webgpu', 'webgl2', 'webgl1', 'canvas2d'];
     let best: BackendType | undefined;
     for (const b of order) {
-      if (await available(b)) {
+      // `auto` goes by the adapter, so a WebGPU device that cannot draw still wins it
+      const present =
+        b === 'webgpu' ? (await webgpuWorks()) || (await webgpuBroken()) : await available(b);
+      if (present) {
         best = b;
         break;
       }

@@ -3,11 +3,11 @@
 import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readShown } from '../src/browser-engine.ts';
+import { webglInWorker } from '../src/gpu-features.ts';
 import { loadSource } from '../src/video-fixture.ts';
 
 const supported =
-  'transferControlToOffscreen' in HTMLCanvasElement.prototype &&
-  new OffscreenCanvas(1, 1).getContext('webgl2') !== null;
+  'transferControlToOffscreen' in HTMLCanvasElement.prototype && (await webglInWorker('webgl2'));
 
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const WORKER_URL = new URL('../../packages/core/dist/worker/worker.js', import.meta.url).href;

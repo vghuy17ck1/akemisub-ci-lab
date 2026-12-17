@@ -12,6 +12,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { gradeStagesOnDevice } from '../src/browser-stages.ts';
 import type { Grade } from '../src/compare.ts';
+import { webglWorks, webgpuWorks } from '../src/gpu-features.ts';
 
 const RANK: Record<Grade, number> = { SAME: 0, GOOD: 1, BAD: 2, FAIL: 3 };
 
@@ -21,14 +22,21 @@ const tiers: readonly {
   make: (canvas: RenderCanvas) => Promise<RenderDevice | null>;
 }[] = [
   { name: 'canvas2d', limit: 'GOOD', make: (c) => Promise.resolve(new Canvas2dDevice(c)) },
-  { name: 'webgl2', limit: 'GOOD', make: (c) => Promise.resolve(new WebGl2Device(c)) },
-  { name: 'webgl1', limit: 'BAD', make: (c) => Promise.resolve(new WebGl1Device(c)) },
+  {
+    name: 'webgl2',
+    limit: 'GOOD',
+    make: (c) => Promise.resolve(webglWorks('webgl2') ? new WebGl2Device(c) : null),
+  },
+  {
+    name: 'webgl1',
+    limit: 'BAD',
+    make: (c) => Promise.resolve(webglWorks('webgl') ? new WebGl1Device(c) : null),
+  },
   {
     name: 'webgpu',
     limit: 'GOOD',
     make: async (c) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      return (await gpu?.requestAdapter().catch(() => null)) ? await createWebGpuDevice(c) : null;
+      return (await webgpuWorks()) ? await createWebGpuDevice(c) : null;
     },
   },
 ];

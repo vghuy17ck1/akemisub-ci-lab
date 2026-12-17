@@ -31,15 +31,16 @@ export async function openHls(video: HTMLVideoElement): Promise<Hls> {
   return hls;
 }
 
-/** Loads the DASH stream with dash.js, without picking a text track. */
+/** Loads the DASH stream with dash.js. */
 export async function openDash(
   video: HTMLVideoElement,
-  options: { ttmlDiv?: HTMLDivElement } = {},
+  options: { ttmlDiv?: HTMLDivElement; textLang?: string } = {},
 ): Promise<dashjs.MediaPlayerClass> {
   const player = dashjs.MediaPlayer().create();
   onCleanup(() => player.destroy());
-  player.updateSettings({ streaming: { text: { defaultEnabled: false } } });
   player.initialize(video, undefined, false);
+  // dash.js does not switch its text track reliably once the stream has started, so pick it up front
+  if (options.textLang) player.setInitialMediaSettingsFor('text', { lang: options.textLang });
   // the rendering div can only be attached once the player has the video
   if (options.ttmlDiv) player.attachTTMLRenderingDiv(options.ttmlDiv);
   const ready = firstFrame(video);

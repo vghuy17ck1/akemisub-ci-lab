@@ -13,6 +13,31 @@ label="${LAB_LABEL:-$(uname -s)-$browser}"
 # read by the tier probe test
 export VITE_LAB_LABEL="$label"
 
+# Files left out of the lab for now: "label pattern|file|reason". They stay listed in the log and the job summary.
+known_open=(
+)
+
+excluded=()
+for entry in ${known_open[@]+"${known_open[@]}"}; do
+  IFS='|' read -r pattern file reason <<<"$entry"
+  if [[ "$label" =~ $pattern ]]; then
+    excluded+=("$file")
+    echo "=== known open, skipped: $file ($reason)"
+    echo "- known open, skipped in $label: \`$file\` ($reason)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  fi
+done
+
+# Tests skipped by a hook in the exported test files, listed here so the log and summary show them
+known_open_tests=(
+)
+for entry in "${known_open_tests[@]}"; do
+  IFS='|' read -r pattern name reason <<<"$entry"
+  if [[ "$label" =~ $pattern ]]; then
+    echo "=== known open, skipped: $name ($reason)"
+    echo "- known open, skipped in $label: \`$name\` ($reason)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  fi
+done
+
 node scripts/fetch-test-assets.ts
 mkdir -p test-suite/results
 
@@ -26,7 +51,9 @@ keep_screenshots() {
 trap keep_screenshots EXIT
 
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
-  pnpm exec vitest run --project "$suite-$browser" \
+  exclude_args=()
+  for file in ${excluded[@]+"${excluded[@]}"}; do exclude_args+=(--exclude "$file"); done
+  pnpm exec vitest run --project "$suite-$browser" ${exclude_args[@]+"${exclude_args[@]}"} \
     --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label.xml"
   exit 0
 fi
@@ -89,15 +116,34 @@ if [ "$browser" = safari ] && [ "$suite" = browser ]; then
   files=("${kept[@]}")
 fi
 
-failed=0
 file_limit_seconds=600
 if [ "$browser" = safari ]; then file_limit_seconds=300; fi
-for f in "${files[@]}"; do
-  name="$(basename "$f" .test.ts)"
-  echo "=== $f"
+
+# One try at a file. A closed browser session with no failed assertion gets one more try.
+try_file() {
+  local f="$1" log status
+  log="$(mktemp)"
+  set +e
   perl ci/limit.pl "$file_limit_seconds" pnpm exec vitest run --project "$suite-$browser" "$f" \
-    --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label-$name.xml" ||
-    { echo "=== failed: $f"; failed=$((failed + 1)); }
+    --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label-$(basename "$f" .test.ts).xml" 2>&1 | tee "$log"
+  status="${PIPESTATUS[0]}"
+  set -e
+  if [ "$status" != 0 ] && grep -q VITEST_BROWSER_CONNECTION_CLOSED "$log" && ! grep -q AssertionError "$log"; then
+    echo "=== retried after a closed session: $f"
+    rm -f "$log"
+    perl ci/limit.pl "$file_limit_seconds" pnpm exec vitest run --project "$suite-$browser" "$f" \
+      --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label-$(basename "$f" .test.ts).xml"
+    return
+  fi
+  rm -f "$log"
+  return "$status"
+}
+
+failed=0
+for f in "${files[@]}"; do
+  case " ${excluded[*]-} " in *" $f "*) continue ;; esac
+  echo "=== $f"
+  try_file "$f" || { echo "=== failed: $f"; failed=$((failed + 1)); }
   keep_screenshots
 done
 echo "$failed of ${#files[@]} files failed"

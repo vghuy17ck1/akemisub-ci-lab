@@ -13,6 +13,7 @@ import {
 import { describe, expect, it, type TestContext } from 'vitest';
 import { compare, readBack, straight, waitReady } from '../src/gpu-compare.ts';
 import { labFrameProbe } from '../src/lab-probe.ts';
+import { webgpuWorks } from '../src/gpu-features.ts';
 import { FILTER_SCRIPT } from '../src/gpu-filter-script.ts';
 
 const WIDTH = 320;
@@ -53,6 +54,7 @@ async function fonts(): Promise<FontManager> {
 }
 
 async function adapterDevice(): Promise<GPUDevice | null> {
+  if (!(await webgpuWorks())) return null;
   const gpu = (navigator as { gpu?: GPU }).gpu;
   const adapter = await gpu?.requestAdapter().catch(() => null);
   return adapter ? adapter.requestDevice() : null;

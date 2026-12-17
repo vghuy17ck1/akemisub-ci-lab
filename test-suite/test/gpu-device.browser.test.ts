@@ -18,6 +18,7 @@ import {
   waitReady,
 } from '../src/gpu-compare.ts';
 import { labFrameProbe } from '../src/lab-probe.ts';
+import { webglWorks, webgpuWorks } from '../src/gpu-features.ts';
 
 const WIDTH = 480;
 const HEIGHT = 270;
@@ -149,34 +150,40 @@ async function run(
 describe.skipIf(typeof OffscreenCanvas === 'undefined')(
   'GPU devices against the CPU compositor',
   () => {
-    it('WebGL2 draws every frame right while the atlas grows and clears layers', async () => {
-      const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-      const device = new WebGl2Device(canvas, SMALL_ATLAS);
-      try {
-        await run(device, canvas);
-        await expectBusyThenReady(device, makePlan(makeMasks(), 5));
-        const stats = device.atlasStats;
-        expect(stats.hits).toBeGreaterThan(0);
-        expect(stats.evictions).toBeGreaterThan(0);
-      } finally {
-        device.destroy();
-      }
-    });
+    it.skipIf(!webglWorks('webgl2'))(
+      'WebGL2 draws every frame right while the atlas grows and clears layers',
+      async () => {
+        const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+        const device = new WebGl2Device(canvas, SMALL_ATLAS);
+        try {
+          await run(device, canvas);
+          await expectBusyThenReady(device, makePlan(makeMasks(), 5));
+          const stats = device.atlasStats;
+          expect(stats.hits).toBeGreaterThan(0);
+          expect(stats.evictions).toBeGreaterThan(0);
+        } finally {
+          device.destroy();
+        }
+      },
+    );
 
-    it('WebGL2 draws every frame right while chunks of several layers grow', async () => {
-      const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-      // 32 layers in chunks of 4, and layers small enough that the masks need many of them
-      const device = new WebGl2Device(canvas, { pageSize: 128, maxPages: 30 });
-      try {
-        await run(device, canvas);
-        expect(device.atlasStats.hits).toBeGreaterThan(0);
-        expect(device.atlasStats.evictions).toBe(0);
-      } finally {
-        device.destroy();
-      }
-    });
+    it.skipIf(!webglWorks('webgl2'))(
+      'WebGL2 draws every frame right while chunks of several layers grow',
+      async () => {
+        const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+        // 32 layers in chunks of 4, and layers small enough that the masks need many of them
+        const device = new WebGl2Device(canvas, { pageSize: 128, maxPages: 30 });
+        try {
+          await run(device, canvas);
+          expect(device.atlasStats.hits).toBeGreaterThan(0);
+          expect(device.atlasStats.evictions).toBe(0);
+        } finally {
+          device.destroy();
+        }
+      },
+    );
 
-    it('WebGL2 with the default atlas', async () => {
+    it.skipIf(!webglWorks('webgl2'))('WebGL2 with the default atlas', async () => {
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
       const device = new WebGl2Device(canvas);
       try {
@@ -188,7 +195,7 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
       }
     });
 
-    it('WebGL1 draws every frame right', async () => {
+    it.skipIf(!webglWorks('webgl'))('WebGL1 draws every frame right', async () => {
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
       const device = new WebGl1Device(canvas);
       try {
@@ -199,9 +206,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
 
     it('WebGPU draws every frame right while the atlas grows and clears layers', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -216,9 +222,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
       }
     });
     it('WebGPU draws odd widths and padded rows, with an atlas that clears pages', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -232,9 +237,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
 
     it('WebGPU draws masks larger than a page from scratch space', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -249,9 +253,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
 
     it('WebGPU draws masks of every kind with the default atlas', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       for (const kind of ['normal', 'odd', 'huge'] as const) {
@@ -266,9 +269,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
 
     it('WebGPU draws masks wide enough to be staged, split, with an atlas that clears layers', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -283,9 +285,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
 
     it('WebGPU draws wide masks with the default atlas, as WebGL2 does', async (ctx) => {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return;
       }
       const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -298,14 +299,13 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')(
     });
     // the staging buffers: a ring that is out, a batch bigger than one buffer, many batches
     async function stagingRun(
-      ctx: { skip(): void },
+      ctx: { skip(note?: string): void },
       limits: Partial<GpuAtlasOptions>,
       uploads: { slots?: number; startBytes?: number; maxBytes?: number },
       kinds: ('normal' | 'odd' | 'wide' | 'huge')[],
     ) {
-      const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      if (!(await gpu?.requestAdapter().catch(() => null))) {
-        ctx.skip();
+      if (!(await webgpuWorks())) {
+        ctx.skip('WebGPU cannot finish a frame here');
         return null;
       }
       const total = { ringAdds: 0, fallbackAdds: 0, writes: 0, stagingBytes: 0 };

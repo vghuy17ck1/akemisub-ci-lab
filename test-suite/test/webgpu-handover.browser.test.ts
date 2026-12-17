@@ -3,13 +3,11 @@
 import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { gradeFrames, readCanvas, readShown } from '../src/browser-engine.ts';
+import { webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource } from '../src/video-fixture.ts';
 
 const supported =
-  'transferControlToOffscreen' in HTMLCanvasElement.prototype &&
-  !!(await (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu
-    ?.requestAdapter()
-    .catch(() => null));
+  'transferControlToOffscreen' in HTMLCanvasElement.prototype && (await webgpuWorks());
 
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const WORKER_URL = new URL('../../packages/core/dist/worker/worker.js', import.meta.url).href;
