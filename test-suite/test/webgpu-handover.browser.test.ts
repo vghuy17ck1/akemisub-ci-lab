@@ -2,7 +2,8 @@
 // worker's adapter request is held back here, so that WebGL2 always draws first.
 import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { gradeFrames, readCanvas } from '../src/browser-engine.ts';
+import { gradeFrames, readCanvas, readShown } from '../src/browser-engine.ts';
+import { loadSource } from '../src/video-fixture.ts';
 
 const supported =
   'transferControlToOffscreen' in HTMLCanvasElement.prototype &&
@@ -10,7 +11,6 @@ const supported =
     ?.requestAdapter()
     .catch(() => null));
 
-const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const WORKER_URL = new URL('../../packages/core/dist/worker/worker.js', import.meta.url).href;
 
@@ -67,8 +67,7 @@ async function show(options: Partial<EngineOptions>) {
   container.append(video);
   document.body.append(container);
   elements.push(container);
-  video.src = VIDEO_URL;
-  await new Promise((resolve) => video.addEventListener('loadeddata', resolve, { once: true }));
+  await loadSource(video);
   const engine = await SubtitleEngine.create({
     video,
     container,
@@ -88,8 +87,8 @@ async function show(options: Partial<EngineOptions>) {
   return { engine, events, select, canvases, visible };
 }
 
-const lit = (canvas: HTMLCanvasElement): number => {
-  const { rgba } = readCanvas(canvas);
+const lit = async (canvas: HTMLCanvasElement): Promise<number> => {
+  const { rgba } = await readShown(canvas);
   let n = 0;
   for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 0) n++;
   return n;
@@ -110,18 +109,18 @@ describe.runIf(supported)('WebGPU handover', () => {
       await t.select();
       await expect.poll(() => lit(t.visible()), { timeout: 5000 }).toBeGreaterThan(100);
       expect(t.engine.stats().backend).toBeUndefined();
-      const before = readCanvas(t.visible());
+      const before = await readShown(t.visible());
 
       // read what is shown in every frame until the bootstrap canvas is gone
       let least = Number.POSITIVE_INFINITY;
       while (t.canvases().length > 1) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        least = Math.min(least, lit(t.visible()));
+        least = Math.min(least, await lit(t.visible()));
       }
       expect(least).toBeGreaterThan(100);
       expect(t.engine.stats().backend).toBe('webgpu');
       expect(t.events).toEqual(['webgpu']);
-      const graded = gradeFrames(readCanvas(t.visible()), before);
+      const graded = gradeFrames(await readShown(t.visible()), before);
       expect(['SAME', 'GOOD'], JSON.stringify(graded)).toContain(graded.grade);
     });
   }
@@ -140,7 +139,7 @@ describe.runIf(supported)('WebGPU handover', () => {
     await expect.poll(() => t.canvases().length, { timeout: 5000 }).toBe(1);
     expect(t.engine.stats().backend).toBe('webgl2');
     expect(t.events).toEqual(['webgl2']);
-    expect(lit(t.visible())).toBeGreaterThan(100);
+    expect(await lit(t.visible())).toBeGreaterThan(100);
   });
 
   it('webgpu: reports an error when there is no adapter', async () => {

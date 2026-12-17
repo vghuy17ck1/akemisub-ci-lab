@@ -40,6 +40,26 @@ function readBack(source: CanvasImageSource, width: number, height: number): Pix
   return { width, height, rgba: ctx.getImageData(0, 0, width, height).data };
 }
 
+/** Waits for animation frames, so a canvas a GPU drew to shows its newest frame to drawImage. */
+export async function afterFrames(count = 2): Promise<void> {
+  for (let i = 0; i < count; i++) {
+    await new Promise<void>((resolve) => {
+      // a window that gets no frames must not stall the test
+      const timer = setTimeout(resolve, 250);
+      requestAnimationFrame(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+}
+
+/** `readCanvas` after the frames the browser needs to show what the GPU drew. */
+export async function readShown(canvas: HTMLCanvasElement): Promise<ReturnType<typeof readCanvas>> {
+  await afterFrames();
+  return readCanvas(canvas);
+}
+
 const primed = new WeakSet<HTMLCanvasElement>();
 
 /**

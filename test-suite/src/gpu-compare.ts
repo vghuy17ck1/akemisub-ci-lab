@@ -1,10 +1,13 @@
 // Helpers to compare what a GPU device drew with the CPU compositor, in a browser.
+
 import {
   FrameCompositor,
   type FramePlan,
   type RenderCanvas,
   type RenderDevice,
 } from '@akemisub/core';
+import { server } from 'vitest/browser';
+import { afterFrames } from './browser-engine.ts';
 
 // Hardware blending rounds each layer where the CPU path truncates, so a stack of layers drifts by
 // a few steps. Compared premultiplied, a wrong atlas position or a stale layer is off by far more.
@@ -29,8 +32,15 @@ export function straight(plan: FramePlan, width: number, height: number): Uint8C
   return out;
 }
 
-/** Reads the canvas in the task that drew it, since a WebGPU canvas expires after the task. */
-export function readBack(canvas: RenderCanvas, width: number, height: number): Uint8ClampedArray {
+// Chromium clears a WebGPU canvas after the task that drew it, so only WebKit waits: it shows
+// drawImage the frame before the one just presented.
+/** Reads what the device presented, as straight RGBA. */
+export async function readBack(
+  canvas: RenderCanvas,
+  width: number,
+  height: number,
+): Promise<Uint8ClampedArray> {
+  if (server.browser === 'webkit') await afterFrames();
   const copy = scratchCanvas(width, height);
   const ctx = copy.getContext('2d') as OffscreenCanvasRenderingContext2D;
   ctx.drawImage(canvas, 0, 0);

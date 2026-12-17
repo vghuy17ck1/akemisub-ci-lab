@@ -2,13 +2,13 @@
 // tier and a named tier reports an error. The worker here is made to find the WebGL2 link failed.
 import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readCanvas } from '../src/browser-engine.ts';
+import { readShown } from '../src/browser-engine.ts';
+import { loadSource } from '../src/video-fixture.ts';
 
 const supported =
   'transferControlToOffscreen' in HTMLCanvasElement.prototype &&
   new OffscreenCanvas(1, 1).getContext('webgl2') !== null;
 
-const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const WORKER_URL = new URL('../../packages/core/dist/worker/worker.js', import.meta.url).href;
 
@@ -35,6 +35,7 @@ function brokenWorker(): WorkerLike {
     new Blob(
       [
         `globalThis.__vitest_browser_runner__ = { wrapDynamicImport: (f) => f() };
+        if (globalThis.GPU) GPU.prototype.requestAdapter = async () => null;
         if (navigator.gpu) navigator.gpu.requestAdapter = async () => null;
         const proto = WebGL2RenderingContext.prototype;
         const query = proto.getProgramParameter;
@@ -64,8 +65,7 @@ async function show(backend: NonNullable<EngineOptions['backend']>) {
   container.append(video);
   document.body.append(container);
   elements.push(container);
-  video.src = VIDEO_URL;
-  await new Promise((resolve) => video.addEventListener('loadeddata', resolve, { once: true }));
+  await loadSource(video);
   const engine = await SubtitleEngine.create({
     video,
     container,
@@ -95,9 +95,9 @@ describe.runIf(supported)('a WebGL2 program that does not link', () => {
   it('auto: moves on to the next tier and shows the track', async () => {
     const t = await show('auto');
     await expect.poll(() => t.engine.stats().backend, { timeout: 8000 }).toBe('webgl1');
-    const lit = (): boolean => {
+    const lit = async (): Promise<boolean> => {
       const [canvas] = t.canvases();
-      return !!canvas && readCanvas(canvas).rgba.some((v, i) => i % 4 === 3 && v !== 0);
+      return !!canvas && (await readShown(canvas)).rgba.some((v, i) => i % 4 === 3 && v !== 0);
     };
     await expect.poll(lit, { timeout: 8000 }).toBe(true);
     expect(t.canvases()).toHaveLength(1);

@@ -108,7 +108,7 @@ export async function gradeStagesOnDevice(
         const plan = await renderer.render(timeMs);
         await waitReady(device);
         device.present(plan);
-        const shown = readBack(canvas, width, height);
+        const shown = await readBack(canvas, width, height);
         const reference = await referencePixels(name, timeMs);
         const result = compareImages(
           fromStraightRgba8(width, height, new Uint8Array(reference.data.buffer)),

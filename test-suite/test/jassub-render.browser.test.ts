@@ -58,7 +58,7 @@ describe.runIf(server.browser === 'chromium')('JASSUB render helper', { timeout:
       const plan = await renderer.render(timeMs);
       await waitReady(device);
       device.present(plan);
-      const shown = { width, height, rgba: readBack(canvas, width, height) };
+      const shown = { width, height, rgba: await readBack(canvas, width, height) };
       const expected = await renderWithLibass({ script, fonts: files, width, height, timeMs });
       const result = gradeFrames(shown, expected);
       expect(result.litPixels).toBeGreaterThan(100);

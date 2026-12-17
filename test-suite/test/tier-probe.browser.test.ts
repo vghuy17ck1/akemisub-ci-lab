@@ -52,6 +52,15 @@ async function webgpuInfo(): Promise<Record<string, unknown>> {
   }
 }
 
+function canPlayTypes(): Record<string, string> {
+  const video = document.createElement('video');
+  return {
+    webm: video.canPlayType('video/webm'),
+    vp8: video.canPlayType('video/webm; codecs="vp8"'),
+    h264: video.canPlayType('video/mp4; codecs="avc1.42E01E"'),
+  };
+}
+
 function glInfo(id: 'webgl2' | 'webgl'): Record<string, unknown> {
   const canvas = new OffscreenCanvas(1, 1);
   const gl = canvas.getContext(id) as WebGLRenderingContext | null;
@@ -109,6 +118,7 @@ describe('tier probe', () => {
       deviceMemory: (navigator as { deviceMemory?: number }).deviceMemory,
       offscreenCanvas: typeof OffscreenCanvas !== 'undefined',
       auto: await autoBackend(),
+      canPlayType: canPlayTypes(),
       webgpu: await webgpuInfo(),
       webgl2: glInfo('webgl2'),
       webgl1: glInfo('webgl'),

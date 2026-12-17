@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ci/test.sh <chromium|msedge|firefox|webkit|safari> [browser|sync]
 # Runs one browser project. LAB_LABEL names the run in the result files (default: system and browser).
-# WebKit and Safari run one vitest invocation per test file with a time limit, so a dead session
+# WebKit and Safari run one vitest invocation per test file with a time limit (10 min, 5 min for Safari), so a dead session
 # or a hang loses one file, not the rest.
 set -euo pipefail
 
@@ -33,6 +33,7 @@ fi
 
 failed=0
 file_limit_seconds=600
+if [ "$browser" = safari ]; then file_limit_seconds=300; fi
 for f in "${files[@]}"; do
   name="$(basename "$f" .test.ts)"
   echo "=== $f"

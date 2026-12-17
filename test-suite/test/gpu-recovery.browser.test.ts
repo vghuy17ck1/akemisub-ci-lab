@@ -44,7 +44,7 @@ function readOnPresent(device: RenderDevice, canvas: OffscreenCanvas, into: Uint
   const present = device.present.bind(device);
   device.present = (plan, matrix) => {
     present(plan, matrix);
-    into.push(readCanvas(canvas, WIDTH, HEIGHT));
+    void readCanvas(canvas, WIDTH, HEIGHT).then((pixels) => into.push(pixels));
   };
   return device;
 }
@@ -71,7 +71,7 @@ async function recovers(
   device.resize(WIDTH, HEIGHT);
   await waitReady(device);
   device.present(plan);
-  expect(compare(readCanvas(canvas, WIDTH, HEIGHT), expected).differing).toBe(0);
+  expect(compare(await readCanvas(canvas, WIDTH, HEIGHT), expected).differing).toBe(0);
 
   lose();
   await expect.poll(() => redraws.length, { timeout: 5000 }).toBe(1);
@@ -83,7 +83,7 @@ async function recovers(
   // the frame after the recovery
   await waitReady(device);
   device.present(plan);
-  expect(compare(readCanvas(canvas, WIDTH, HEIGHT), expected).differing).toBe(0);
+  expect(compare(await readCanvas(canvas, WIDTH, HEIGHT), expected).differing).toBe(0);
   device.destroy();
 }
 

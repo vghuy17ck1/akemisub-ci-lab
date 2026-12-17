@@ -349,7 +349,7 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('WebGPU filter jobs', ()
         const expected = straight(await cpu.render(t), WIDTH, HEIGHT);
         await waitReady(device);
         device.present(await gpu.render(t));
-        const actual = readBack(canvas, WIDTH, HEIGHT);
+        const actual = await readBack(canvas, WIDTH, HEIGHT);
         await labFrameProbe('t' + t, WIDTH, HEIGHT, actual, expected);
         const result = compare(actual, expected);
         expect(result.differing, `at ${t} ms: ${JSON.stringify(result)}`).toBe(0);
@@ -387,7 +387,7 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('WebGPU filter jobs', ()
       const expected = straight(await cpu.render(1000), w, h);
       await waitReady(device);
       device.present(await gpu.render(1000));
-      const actual = readBack(canvas, w, h);
+      const actual = await readBack(canvas, w, h);
       await labFrameProbe('size', w, h, actual, expected);
       const result = compare(actual, expected);
       expect(result.differing, JSON.stringify(result)).toBe(0);

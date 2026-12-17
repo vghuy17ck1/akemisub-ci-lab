@@ -9,9 +9,9 @@ import {
   readCanvas,
   WorkerTracker,
 } from '../src/browser-engine.ts';
+import { loadSource, videoUrl } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
-const VIDEO_URL = new URL('../fixtures/video/playback-23976-320x180.webm', import.meta.url).href;
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -65,13 +65,7 @@ describe.runIf(supported)('drawing ahead on a 23.976 fps video', () => {
     video.playsInline = true;
     video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     container.append(video);
-    video.src = VIDEO_URL;
-    await new Promise<void>((resolve, reject) => {
-      video.addEventListener('loadeddata', () => resolve(), { once: true });
-      video.addEventListener('error', () => reject(new Error('the test video did not load')), {
-        once: true,
-      });
-    });
+    await loadSource(video, videoUrl('playback-23976-320x180'));
 
     const lato = new Uint8Array(await (await fetch(LATO_URL)).arrayBuffer());
     const engine = await SubtitleEngine.create({

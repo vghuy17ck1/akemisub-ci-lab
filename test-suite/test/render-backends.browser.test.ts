@@ -10,10 +10,9 @@ import {
   WorkerTracker,
 } from '../src/browser-engine.ts';
 import type { Grade } from '../src/compare.ts';
-import { settle } from '../src/video-fixture.ts';
+import { loadSource, settle } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
-const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
 const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 const VIDEO_WIDTH = 320;
 const VIDEO_HEIGHT = 180;
@@ -78,13 +77,7 @@ async function loadVideo(container: HTMLElement): Promise<HTMLVideoElement> {
   video.playsInline = true;
   video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
   container.append(video);
-  video.src = VIDEO_URL;
-  await new Promise<void>((resolve, reject) => {
-    video.addEventListener('loadeddata', () => resolve(), { once: true });
-    video.addEventListener('error', () => reject(new Error('the test video did not load')), {
-      once: true,
-    });
-  });
+  await loadSource(video);
   return video;
 }
 

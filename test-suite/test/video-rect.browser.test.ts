@@ -4,9 +4,9 @@ import { createVideoRect, measureVideoRect, SubtitleEngine, type VideoRect } fro
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { WorkerTracker } from '../src/browser-engine.ts';
+import { loadSource } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
-const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
 const BOX_WIDTH = 400;
 const BOX_HEIGHT = 300;
 // the container shows this where there is no picture
@@ -44,13 +44,7 @@ async function setup(videoStyle: string, width = BOX_WIDTH, height = BOX_HEIGHT)
   video.muted = true;
   video.style.cssText = `position:absolute;${videoStyle}`;
   container.append(video);
-  video.src = VIDEO_URL;
-  await new Promise<void>((resolve, reject) => {
-    video.addEventListener('loadeddata', () => resolve(), { once: true });
-    video.addEventListener('error', () => reject(new Error('the test video did not load')), {
-      once: true,
-    });
-  });
+  await loadSource(video);
   // let the first frame reach the screen
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return { container, video };

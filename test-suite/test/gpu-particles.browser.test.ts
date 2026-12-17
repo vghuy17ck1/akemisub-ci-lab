@@ -42,7 +42,7 @@ async function run(device: RenderDevice, canvas: OffscreenCanvas): Promise<void>
     const expected = cpuPixels(plan, WIDTH, HEIGHT);
     await waitReady(device);
     device.present(plan);
-    const result = compare(readCanvas(canvas, WIDTH, HEIGHT), expected);
+    const result = compare(await readCanvas(canvas, WIDTH, HEIGHT), expected);
     expect(result.differing, `${time} ms: ${JSON.stringify(result)}`).toBe(0);
   }
   // some frames have all particles, some have lost them to empty masks

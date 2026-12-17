@@ -1,10 +1,17 @@
 // Shared by the video host tests: a real <video> in a positioned container, an engine on it, and
 // the scripts they play. Call `cleanup` after each test.
 import { SubtitleEngine, type VideoHost } from '@akemisub/core';
-import { primeCanvases, readCanvas, WorkerTracker } from '../src/browser-engine.ts';
+import { afterFrames, primeCanvases, readCanvas, WorkerTracker } from '../src/browser-engine.ts';
 
 export const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
-export const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
+// The H.264 copy of a fixture goes to browsers that cannot play WebM
+const webm = document.createElement('video');
+const playsWebm =
+  webm.canPlayType('video/webm') !== '' || webm.canPlayType('video/webm; codecs="vp8"') !== '';
+export function videoUrl(name: string): string {
+  return new URL(`../fixtures/video/${name}.${playsWebm ? 'webm' : 'mp4'}`, import.meta.url).href;
+}
+export const VIDEO_URL = videoUrl('playback-320x180');
 export const LATO_URL = new URL('../fonts/files/Lato-Regular.ttf', import.meta.url).href;
 export const FRAME_MS = 1000 / 24;
 
@@ -93,13 +100,38 @@ export function canLoadTestVideo(): Promise<boolean> {
   return canLoad;
 }
 
-export function loadSource(video: HTMLVideoElement): Promise<void> {
-  video.src = VIDEO_URL;
+function videoState(video: HTMLVideoElement): string {
+  const types = [
+    ['webm', 'video/webm'],
+    ['vp8', 'video/webm; codecs="vp8"'],
+    ['h264', 'video/mp4; codecs="avc1.42E01E"'],
+  ] as const;
+  const plays = types.map(([name, type]) => `${name}=${video.canPlayType(type) || 'no'}`).join(' ');
+  return `readyState=${video.readyState} networkState=${video.networkState} error=${video.error?.code ?? 'none'} ${plays} src=${video.currentSrc}`;
+}
+
+export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<void> {
+  video.preload = 'auto';
+  video.src = url;
   return new Promise<void>((resolve, reject) => {
-    video.addEventListener('loadeddata', () => resolve(), { once: true });
-    video.addEventListener('error', () => reject(new Error('the test video did not load')), {
-      once: true,
-    });
+    const fail = (why: string) => reject(new Error(`the test video ${why}: ${videoState(video)}`));
+    const timer = setTimeout(() => fail('did not load in 20 s'), 20_000);
+    video.addEventListener(
+      'loadeddata',
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    video.addEventListener(
+      'error',
+      () => {
+        clearTimeout(timer);
+        fail('did not load');
+      },
+      { once: true },
+    );
   });
 }
 
@@ -122,6 +154,7 @@ export async function settle(engine: SubtitleEngine): Promise<void> {
     last = s.framesRequested;
   }
   await primeCanvases();
+  await afterFrames();
 }
 
 export async function startEngine(

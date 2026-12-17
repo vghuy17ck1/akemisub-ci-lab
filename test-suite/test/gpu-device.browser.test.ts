@@ -137,7 +137,7 @@ async function run(
     const expected = cpuPixels(plan, WIDTH, HEIGHT);
     await waitReady(device);
     device.present(plan);
-    const actual = readCanvas(canvas, WIDTH, HEIGHT);
+    const actual = await readCanvas(canvas, WIDTH, HEIGHT);
     await labFrameProbe(frame, WIDTH, HEIGHT, actual, expected, previous);
     previous = expected;
     const result = compare(actual, expected);
