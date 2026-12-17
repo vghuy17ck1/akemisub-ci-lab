@@ -6,3 +6,4 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 samples/
+.samples-tmp.*/

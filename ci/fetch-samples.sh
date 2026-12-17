@@ -11,7 +11,8 @@ tag="${SAMPLES_TAG:-samples}"
 dest="${SAMPLES_DIR:-samples}"
 url="${SAMPLES_URL:-https://github.com/$repo/releases/download/$tag/samples.tar.xz.enc}"
 
-tmp="$(mktemp -d)"
+# A relative path, since a native Windows openssl cannot open an MSYS /tmp path
+tmp="$(mktemp -d .samples-tmp.XXXXXX)"
 trap 'rm -rf "$tmp"' EXIT
 key="$tmp/key"
 if [ -n "${SAMPLES_KEY_FILE:-}" ]; then
