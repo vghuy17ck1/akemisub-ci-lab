@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b3, a cut of B (requestVideoFrameCallback and cancelVideoFrameCallback deleted, so rAF drives the frames). B is: a plain <video> with plain hls.js, wrapped by an
+// Lab only, for the probe-vjs branch. Variant b7, a cut of B (host media events: size, color and frame driver listeners skipped). B is: a plain <video> with plain hls.js, wrapped by an
 // <akemisub-overlay> that shows an ASS track and has a placeholder track as its native fallback,
 // three rounds in one page.
 import '@akemisub/element/define';
@@ -22,7 +22,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b3.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b7.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -42,12 +42,44 @@ function loaded(video: HTMLVideoElement): Promise<void> {
   });
 }
 
+
+// Listeners that the engine and the host add are skipped, the test's own are kept: the caller is
+// told apart by its stack, which names the core or element package.
+const FROM_PRODUCT = /packages\/(core|element)\//;
+const skipped = new Map<string, number>();
+
+function blockListeners(
+  appliesTo: (target: EventTarget) => boolean,
+  types: readonly string[],
+): void {
+  const previous = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (
+    this: EventTarget,
+    type: string,
+    ...rest: unknown[]
+  ): void {
+    if (types.includes(type) && appliesTo(this) && FROM_PRODUCT.test(new Error().stack ?? '')) {
+      skipped.set(type, (skipped.get(type) ?? 0) + 1);
+      return;
+    }
+    (previous as (...args: unknown[]) => void).call(this, type, ...rest);
+  } as typeof EventTarget.prototype.addEventListener;
+}
+
+const skippedText = (): string =>
+  [...skipped].map(([type, count]) => `${type} x${count}`).join(', ') || 'nothing yet';
+
+function stubGetter(proto: object, name: string, value: unknown): void {
+  Object.defineProperty(proto, name, { configurable: true, get: () => value });
+}
+
 const mac = /macos/.test(String(import.meta.env['VITE_LAB_LABEL']));
 
+if (mac) {
+  blockListeners((target) => target instanceof HTMLMediaElement, ['loadedmetadata', 'resize', 'emptied', 'loadeddata', 'seeked', 'pause', 'play', 'playing', 'ratechange']);
+}
+
 async function onePlayer(round: number): Promise<void> {
-  Reflect.deleteProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback');
-  Reflect.deleteProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback');
-  await step(`round ${round}: typeof requestVideoFrameCallback is ${typeof (HTMLVideoElement.prototype as { requestVideoFrameCallback?: unknown }).requestVideoFrameCallback}`);
   const container = document.createElement('div');
   document.body.append(container);
   const overlay = document.createElement('akemisub-overlay') as AkemiSubOverlay;
@@ -66,7 +98,7 @@ async function onePlayer(round: number): Promise<void> {
   container.append(overlay);
   const hls = new Hls();
   hls.subtitleDisplay = false;
-  await step(`round ${round}: attach`);
+  await step(`round ${round}: attach, skipped so far: ${skippedText()}`);
   hls.loadSource(HLS_URL);
   hls.attachMedia(video);
   await loaded(video);
@@ -95,7 +127,7 @@ async function onePlayer(round: number): Promise<void> {
   releaseVideo(video);
   URL.revokeObjectURL(url);
   cleanup();
-  await step(`round ${round}: torn down`);
+  await step(`round ${round}: torn down, skipped so far: ${skippedText()}`);
 }
 
 async function run(): Promise<void> {
