@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b7, a cut of B (host media events: size, color and frame driver listeners skipped). B is: a plain <video> with plain hls.js, wrapped by an
+// Lab only, for the probe-vjs branch. Variant b11, a cut of B (no native cue hider: sheets with ::cue and the data-akemisub-cues attribute are dropped). B is: a plain <video> with plain hls.js, wrapped by an
 // <akemisub-overlay> that shows an ASS track and has a placeholder track as its native fallback,
 // three rounds in one page.
 import '@akemisub/element/define';
@@ -22,7 +22,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b7.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b11.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -43,40 +43,49 @@ function loaded(video: HTMLVideoElement): Promise<void> {
 }
 
 
-// Listeners that the engine and the host add are skipped, the test's own are kept: the caller is
-// told apart by its stack, which names the core or element package.
-const FROM_PRODUCT = /packages\/(core|element)\//;
-const skipped = new Map<string, number>();
-
-function blockListeners(
-  appliesTo: (target: EventTarget) => boolean,
-  types: readonly string[],
-): void {
-  const previous = EventTarget.prototype.addEventListener;
-  EventTarget.prototype.addEventListener = function (
-    this: EventTarget,
-    type: string,
-    ...rest: unknown[]
-  ): void {
-    if (types.includes(type) && appliesTo(this) && FROM_PRODUCT.test(new Error().stack ?? '')) {
-      skipped.set(type, (skipped.get(type) ?? 0) + 1);
-      return;
-    }
-    (previous as (...args: unknown[]) => void).call(this, type, ...rest);
-  } as typeof EventTarget.prototype.addEventListener;
-}
-
-const skippedText = (): string =>
-  [...skipped].map(([type, count]) => `${type} x${count}`).join(', ') || 'nothing yet';
-
-function stubGetter(proto: object, name: string, value: unknown): void {
-  Object.defineProperty(proto, name, { configurable: true, get: () => value });
-}
+const counts = new Map<string, number>();
+const note = (key: string): void => {
+  counts.set(key, (counts.get(key) ?? 0) + 1);
+};
+const countsText = (): string =>
+  [...counts].map(([key, n]) => `${key} x${n}`).join(', ') || 'nothing yet';
 
 const mac = /macos/.test(String(import.meta.env['VITE_LAB_LABEL']));
 
 if (mac) {
-  blockListeners((target) => target instanceof HTMLMediaElement, ['loadedmetadata', 'resize', 'emptied', 'loadeddata', 'seeked', 'pause', 'play', 'playing', 'ratechange']);
+  const sheetsOf = (proto: object): void => {
+    const original = Object.getOwnPropertyDescriptor(proto, 'adoptedStyleSheets');
+    if (!original?.set || !original.get) {
+      counts.set('no adoptedStyleSheets setter on this prototype', 1);
+      return;
+    }
+    const { get, set } = original;
+    Object.defineProperty(proto, 'adoptedStyleSheets', {
+      configurable: true,
+      get() {
+        return get.call(this);
+      },
+      set(sheets: CSSStyleSheet[]) {
+        const kept = sheets.filter((sheet) => {
+          const text = [...sheet.cssRules].map((rule) => rule.cssText).join('');
+          const cue = text.includes('::cue');
+          if (cue) note('::cue sheet dropped');
+          return !cue;
+        });
+        set.call(this, kept);
+      },
+    });
+  };
+  sheetsOf(Document.prototype);
+  sheetsOf(ShadowRoot.prototype);
+  const setAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (this: Element, name: string, value: string): void {
+    if (this instanceof HTMLVideoElement && name === 'data-akemisub-cues') {
+      note('data-akemisub-cues skipped');
+      return;
+    }
+    setAttribute.call(this, name, value);
+  };
 }
 
 async function onePlayer(round: number): Promise<void> {
@@ -98,7 +107,7 @@ async function onePlayer(round: number): Promise<void> {
   container.append(overlay);
   const hls = new Hls();
   hls.subtitleDisplay = false;
-  await step(`round ${round}: attach, skipped so far: ${skippedText()}`);
+  await step(`round ${round}: attach, counted so far: ${countsText()}`);
   hls.loadSource(HLS_URL);
   hls.attachMedia(video);
   await loaded(video);
@@ -127,7 +136,7 @@ async function onePlayer(round: number): Promise<void> {
   releaseVideo(video);
   URL.revokeObjectURL(url);
   cleanup();
-  await step(`round ${round}: torn down, skipped so far: ${skippedText()}`);
+  await step(`round ${round}: torn down, counted so far: ${countsText()}`);
 }
 
 async function run(): Promise<void> {
