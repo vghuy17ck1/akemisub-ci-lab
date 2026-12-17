@@ -3,7 +3,7 @@
 // ways of reading a canvas the browser allows, so a read limit can be told from a display bug.
 import { SubtitleEngine } from '@akemisub/core';
 import { afterEach, describe, it } from 'vitest';
-import { commands, page } from 'vitest/browser';
+import { commands, page, server } from 'vitest/browser';
 import { afterFrames } from '../src/browser-engine.ts';
 import {
   cleanup,
@@ -156,7 +156,10 @@ async function loseProbe(id: 'webgl2' | 'webgl'): Promise<void> {
   }
 }
 
-describe('Safari display probe', () => {
+// The other browsers have no use for it
+const wanted = /safari|webkit/.test(label) || server.browser === 'webkit';
+
+describe.runIf(wanted)('Safari display probe', () => {
   it('loses a context on a page OffscreenCanvas', async () => {
     await loseProbe('webgl2');
     await loseProbe('webgl');

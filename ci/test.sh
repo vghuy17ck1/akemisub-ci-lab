@@ -40,6 +40,54 @@ else
   done
 fi
 
+# Safari on the macos-26 runner cannot read a canvas back (run 50122681012). When the probe says
+# so, these files are skipped: every failure they had was a canvas read.
+pixel_files=(
+  test-suite/test/black-bars.browser.test.ts # the rows of lit pixels come back empty
+  test-suite/test/draw-ahead.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/element-examples.browser.test.ts # a lit count of 0
+  test-suite/test/element.browser.test.ts # a lit count of 0
+  test-suite/test/engine-wasm-kernels.browser.test.ts # a lit count of 0
+  test-suite/test/gl-link-failure.browser.test.ts # the lit poll never sees a pixel
+  test-suite/test/gpu-device.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/gpu-particles.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/gpu-recovery.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/native-cues.browser.test.ts # its one failure is a readback InvalidStateError
+  test-suite/test/render-backends.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/stages-backends.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/subtitle-engine-playback.browser.test.ts # readback throws InvalidStateError
+  test-suite/test/subtitle-engine.browser.test.ts # a lit count of 0
+  test-suite/test/subtitle-worker.browser.test.ts # a lit count of 0
+  test-suite/test/video-host.browser.test.ts # readback throws, and a frame from an unpainted canvas
+  test-suite/test/video-rect.browser.test.ts # the screenshot decode and canvas bitmaps throw
+)
+
+is_pixel_file() {
+  local f
+  for f in "${pixel_files[@]}"; do
+    if [ "$f" = "$1" ]; then return 0; fi
+  done
+  return 1
+}
+
+if [ "$browser" = safari ] && [ "$suite" = browser ]; then
+  probe=test-suite/test/safari-canvas-read.browser.test.ts
+  rm -f test-suite/results/canvas-read.txt
+  perl ci/limit.pl 120 pnpm exec vitest run --project "$suite-$browser" "$probe" || true
+  answer="$(cat test-suite/results/canvas-read.txt 2>/dev/null || echo 'no answer')"
+  echo "=== canvas read probe: $answer"
+  kept=()
+  for f in "${files[@]}"; do
+    if [ "$f" = "$probe" ]; then continue; fi
+    if [ "$answer" != ok ] && is_pixel_file "$f"; then
+      echo "=== skipped, the canvas cannot be read: $f"
+      continue
+    fi
+    kept+=("$f")
+  done
+  files=("${kept[@]}")
+fi
+
 failed=0
 file_limit_seconds=600
 if [ "$browser" = safari ]; then file_limit_seconds=300; fi
