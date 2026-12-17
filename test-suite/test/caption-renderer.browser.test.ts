@@ -211,8 +211,10 @@ describe('caption overlay content', () => {
     expect(region.getAnimations({ subtree: true })).toHaveLength(0);
     await seekTo(video, 0.75);
     await expect.poll(() => renderer.stats().activeCues).toBe(2);
-    // the cue that was there moves up, and so does the new one
-    expect(region.getAnimations({ subtree: true }).length).toBeGreaterThan(0);
+    // the cue that was there moves up, and so does the new one, unless the user asks for less motion
+    const animations = region.getAnimations({ subtree: true }).length;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) expect(animations).toBe(0);
+    else expect(animations).toBeGreaterThan(0);
   });
 
   it('renders ruby with the annotation above the base text', async () => {
