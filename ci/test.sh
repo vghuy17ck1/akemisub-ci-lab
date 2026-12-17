@@ -49,7 +49,23 @@ keep_screenshots() {
     cp -R .vitest/attachments/. test-suite/results/attachments/
   fi
 }
-trap keep_screenshots EXIT
+# Crash reports written during the job, to tell a crashed WebKit process from a dropped driver session
+crash_marker="$(mktemp)"
+keep_crash_reports() {
+  [ "$(uname -s)" = Darwin ] || return 0
+  local dir
+  mkdir -p test-suite/results/crash-reports
+  for dir in "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports; do
+    [ -d "$dir" ] || continue
+    find "$dir" -type f -newer "$crash_marker" -exec cp {} test-suite/results/crash-reports/ \; 2>/dev/null || true
+  done
+  echo "=== crash reports: $(ls test-suite/results/crash-reports | tr '\n' ' ')"
+}
+on_exit() {
+  keep_screenshots
+  keep_crash_reports
+}
+trap on_exit EXIT
 
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
   exclude_args=()
