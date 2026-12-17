@@ -16,6 +16,9 @@ export class WorkerClient {
     nextSeq = 1;
     nextTrack = 1;
     closed = false;
+    // after `destroy`, the worker gets this long to release its device before it is terminated
+    static destroyTimeoutMs = 500;
+    stopTimer;
     rasterWorkers = [];
     fontWorkers = [];
     // one core stays for the page and one for the render worker
@@ -249,7 +252,7 @@ export class WorkerClient {
         if (this.closed)
             return;
         this.send({ type: 'destroy' });
-        this.close();
+        this.close(undefined, true);
     }
     request(make, transfer) {
         if (this.closed) {
@@ -266,6 +269,11 @@ export class WorkerClient {
             this.worker.postMessage(message, transfer);
     }
     receive(message) {
+        if (this.closed) {
+            if (message.type === 'destroyed')
+                this.terminateWorker();
+            return;
+        }
         switch (message.type) {
             case 'ready':
                 this.settle(0, message);
@@ -353,9 +361,17 @@ export class WorkerClient {
         this.close(error);
         this.options.onCrash?.(error);
     }
-    close(reason) {
-        this.closed = true;
+    terminateWorker() {
+        clearTimeout(this.stopTimer);
         this.worker.terminate();
+    }
+    // `release` keeps the worker running until it reports its device released, or the timeout ends
+    close(reason, release = false) {
+        this.closed = true;
+        if (release)
+            this.stopTimer = setTimeout(() => this.worker.terminate(), WorkerClient.destroyTimeoutMs);
+        else
+            this.worker.terminate();
         for (const fontWorker of this.fontWorkers.splice(0))
             fontWorker.terminate();
         this.stopRasterWorkers();

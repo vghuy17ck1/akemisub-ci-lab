@@ -11,6 +11,7 @@ import {
   cleanup,
   lato,
   lit,
+  releaseVideo,
   SYNC_SCRIPT,
   seekTo,
   settle,
@@ -29,9 +30,16 @@ beforeEach(async (context) => {
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
 });
 
-afterEach(() => {
-  for (const player of players.splice(0)) player.stop();
+afterEach(async () => {
+  const mounted = players.splice(0);
+  for (const player of mounted) player.stop();
   for (const host of hosts.splice(0)) host.remove();
+  // the overlay stops its engine after the removal, before cleanup() terminates the workers
+  for (const player of mounted) {
+    await expect.poll(() => player.overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
+  }
+  // the adapter has destroyed hls.js or dash.js by now, and the video gives its decoder back
+  for (const player of mounted) releaseVideo(video(player));
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
   cleanup();
 });
@@ -131,7 +139,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
     expect([...video(p).textTracks].map((t) => t.mode)).not.toContain('hidden');
   });
 
-  it.skipIf(/macos/.test(String(import.meta.env['VITE_LAB_LABEL'])))('gives the fallback cues to the selected placeholder', { timeout: TIMEOUT }, async () => {
+  it('gives the fallback cues to the selected placeholder', { timeout: TIMEOUT }, async () => {
     const p = await open('hlsjs-video', HLS_URL);
     await expect.poll(() => state(p).textTrackList.length, { timeout: 10_000 }).toBeGreaterThan(1);
     await chooseOnceStarted(p, 'Other ASS');

@@ -40,6 +40,7 @@ export declare class Handover {
     private worker;
     private waiting;
     private kept;
+    private stopped;
     private lost;
     private constructor();
     /** Null when the canvas takes no WebGL2, and the worker then waits for the main device. */
@@ -49,6 +50,8 @@ export declare class Handover {
      * and a named WebGPU reports the error.
      */
     finish(load: () => Promise<RenderDeviceChoice>, worker: SubtitleWorker, auto: boolean): Promise<void>;
+    /** The worker is closing: no device starts after this, and one that did is destroyed. */
+    stop(): void;
     /** The page shows the main canvas now. */
     shown(): void;
     private firstFrameShown;

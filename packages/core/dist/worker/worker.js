@@ -16,6 +16,9 @@ let handover = null;
 // messages that arrive while the fonts and catalog of `init` are still loading
 const waiting = [];
 let starting = false;
+// the page asked to stop while the worker was still starting
+let destroying = false;
+let stopped = false;
 // Set when the page makes the raster workers, to take their ports and failures
 let pagePool = null;
 const fontUnpacker = new FontUnpacker(() => post({ type: 'font-worker-request' }));
@@ -83,6 +86,8 @@ async function start(message) {
         // the fonts of `init` load while the browser makes the device
         worker = await SubtitleWorker.create(message.init, handover?.sink ?? deviceLoading.then((choice) => choice.device), post, startRasterPool(message.init.rasterWorkers ?? 0, message.init.rasterWorkerUrl, message.init.kernels, message.init.rasterFromPage === true), kernelsLoading, fonts, (data) => fontUnpacker.unpack(data));
         const choice = await deviceLoading;
+        if (destroying)
+            return finishDestroy();
         post({
             type: 'ready',
             version: PROTOCOL_VERSION,
@@ -97,8 +102,21 @@ async function start(message) {
     catch (error) {
         device?.destroy();
         device = undefined;
+        if (destroying)
+            return finishDestroy();
         post({ type: 'error', error: errorData(error) });
     }
+}
+// Releases the device and closes the worker. The page terminates a worker that does not get here.
+function finishDestroy() {
+    if (stopped)
+        return;
+    stopped = true;
+    worker?.handle({ type: 'destroy' });
+    handover?.stop();
+    device?.destroy();
+    post({ type: 'destroyed' });
+    globalThis.close();
 }
 scope.addEventListener('message', (event) => {
     const message = event.data;
@@ -126,10 +144,14 @@ scope.addEventListener('message', (event) => {
     else if (message.type === 'raster-failed') {
         pagePool?.fail(message.index);
     }
+    else if (message.type === 'destroy') {
+        destroying = true;
+        // a worker that is still starting finishes this after its next await
+        if (worker || !starting)
+            finishDestroy();
+    }
     else if (worker) {
         worker.handle(message);
-        if (message.type === 'destroy')
-            device?.destroy();
     }
     else
         waiting.push(message);

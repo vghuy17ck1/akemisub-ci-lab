@@ -66,6 +66,8 @@ export declare class WorkerClient {
     private nextSeq;
     private nextTrack;
     private closed;
+    private static readonly destroyTimeoutMs;
+    private stopTimer;
     private readonly rasterWorkers;
     private readonly fontWorkers;
     private static readonly maxFontWorkers;
@@ -120,5 +122,6 @@ export declare class WorkerClient {
     private settle;
     private fail;
     private crash;
+    private terminateWorker;
     private close;
 }

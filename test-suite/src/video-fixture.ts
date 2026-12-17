@@ -56,12 +56,22 @@ export function onCleanup(fn: () => void): void {
   cleanups.push(fn);
 }
 
+// Safari keeps the decoder of a removed video until it is collected
+export function releaseVideo(video: HTMLVideoElement): void {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
 export function cleanup(): void {
   for (const fn of cleanups.splice(0)) fn();
   for (const e of engines.splice(0)) e.destroy();
   for (const h of hosts.splice(0)) h.destroy();
   for (const w of tracker.all.splice(0)) w.terminate();
-  for (const el of elements.splice(0)) el.remove();
+  for (const el of elements.splice(0)) {
+    for (const video of el.querySelectorAll('video')) releaseVideo(video);
+    el.remove();
+  }
 }
 
 export function makeContainer(width: number, height: number): HTMLElement {
@@ -88,7 +98,7 @@ export function canLoadTestVideo(): Promise<boolean> {
   canLoad ??= new Promise<boolean>((resolve) => {
     const video = document.createElement('video');
     const done = (ok: boolean): void => {
-      video.remove();
+      releaseVideo(video);
       resolve(ok);
     };
     video.muted = true;

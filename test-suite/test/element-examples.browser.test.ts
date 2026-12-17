@@ -89,7 +89,7 @@ async function showsCaptions(overlay: AkemiSubOverlay): Promise<void> {
 
 async function removed(overlay: AkemiSubOverlay): Promise<void> {
   await expect.poll(() => overlay.subtitleEngine).toBeNull();
-  expect(live).toBe(0);
+  await expect.poll(() => live).toBe(0);
 }
 
 describe('framework examples', () => {

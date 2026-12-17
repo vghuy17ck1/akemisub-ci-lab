@@ -99,6 +99,23 @@ export class WebGpuDevice {
     pending = 0;
     // The queue's completion of each unfinished present, oldest first
     unfinished = [];
+    // made once, so a frame makes no closure
+    frameDone = () => {
+        this.pending--;
+        this.unfinished.shift();
+    };
+    // A queue that fails will fail again on a new device of the adapter, so the loss is permanent.
+    queueFailed = (error) => {
+        this.frameDone();
+        if (this.lost)
+            return;
+        this.lost = true;
+        this.uploads.destroy();
+        const reason = `the WebGPU queue failed: ${error instanceof Error ? error.message : String(error)}`;
+        this.failFilters(reason);
+        if (!this.closed)
+            this.lostCallback?.(reason, true);
+    };
     // descriptors reused for every pass, so a frame builds none
     colorAttachment = {
         view: undefined,
@@ -186,6 +203,9 @@ export class WebGpuDevice {
         // the queue answers after the render pipeline is made
         this.warm = device.queue.onSubmittedWorkDone();
         void device.lost.then((info) => {
+            // queueFailed gave the tier up already
+            if (this.lost && !this.closed)
+                return;
             this.lost = true;
             this.uploads.destroy();
             this.failFilters(`the WebGPU device was lost: ${info.message}`);
@@ -260,11 +280,7 @@ export class WebGpuDevice {
         if (first)
             this.submit(true, 0);
         this.pending++;
-        const done = this.device.queue.onSubmittedWorkDone().then(() => {
-            this.pending--;
-            this.unfinished.shift();
-        });
-        this.unfinished.push(done);
+        this.unfinished.push(this.device.queue.onSubmittedWorkDone().then(this.frameDone, this.queueFailed));
     }
     clear() {
         if (!this.lost)
@@ -279,7 +295,8 @@ export class WebGpuDevice {
     // The compute pipelines build beside the frames: one needed before it is ready is made then (see
     // makePipeline in the filter jobs)
     prepareFilters() {
-        void this.warm.then(() => this.jobs.startCompiling());
+        // a failed queue is reported by whenWarm and by the first present
+        void this.warm.then(() => this.jobs.startCompiling(), () => { });
     }
     // After a failed job the batcher asks for CPU pixels, so the frames that follow are right
     failFilters(reason) {
