@@ -62,6 +62,7 @@ async function pictureBox(container: HTMLElement) {
   const shot = await page.screenshot({ element: container, base64: true, save: false });
   const bytes = Uint8Array.from(atob(shot), (c) => c.charCodeAt(0));
   const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  console.log('PROBE screenshot png bytes=' + bytes.length + ' bitmap=' + bitmap.width + 'x' + bitmap.height + ' dpr=' + devicePixelRatio);
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;

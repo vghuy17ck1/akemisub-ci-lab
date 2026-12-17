@@ -40,6 +40,28 @@ function readBack(source: CanvasImageSource, width: number, height: number): Pix
   return { width, height, rgba: ctx.getImageData(0, 0, width, height).data };
 }
 
+const primed = new WeakSet<HTMLCanvasElement>();
+
+/**
+ * WebKit gives a blank image for the first drawImage of a canvas whose control went to a worker, and
+ * the right one from the next read on. Reads each canvas once, so the tests read pixels. The default
+ * is the canvases of the page, which does not reach into a shadow root.
+ */
+export async function primeCanvases(
+  canvases: Iterable<HTMLCanvasElement> = document.querySelectorAll('canvas'),
+): Promise<void> {
+  const fresh = [...canvases].filter((c) => !primed.has(c));
+  for (const canvas of fresh) {
+    primed.add(canvas);
+    try {
+      readCanvas(canvas);
+    } catch {
+      // Safari on macOS throws on the first read; the test reads again
+    }
+  }
+  if (fresh.length > 0) await new Promise((resolve) => setTimeout(resolve, 100));
+}
+
 export function readCanvas(canvas: HTMLCanvasElement): Pixels {
   return readBack(canvas, canvas.width, canvas.height);
 }

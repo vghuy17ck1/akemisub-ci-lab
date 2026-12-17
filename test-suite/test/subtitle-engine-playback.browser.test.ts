@@ -17,6 +17,7 @@ import {
   readCanvas,
   WorkerTracker,
 } from '../src/browser-engine.ts';
+import { settle } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
@@ -87,20 +88,6 @@ function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
     video.addEventListener('seeked', () => resolve(), { once: true });
     video.currentTime = seconds;
   });
-}
-
-/** Resolves when the engine has drawn every frame it asked for and nothing new came for a while. */
-async function settle(engine: SubtitleEngine): Promise<void> {
-  let stable = 0;
-  let last = -1;
-  while (stable < 6) {
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    const s = engine.stats();
-    const done = s.framesDrawn + s.framesUnchanged + s.framesDropped;
-    const key = s.framesRequested;
-    stable = key === last && done >= s.framesRequested ? stable + 1 : 0;
-    last = key;
-  }
 }
 
 describe.runIf(!supported)('without transferControlToOffscreen', () => {

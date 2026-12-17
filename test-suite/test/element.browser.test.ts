@@ -3,6 +3,7 @@ import { type RasterWorkerHandle, VideoHost, type WorkerLike } from '@akemisub/c
 import { type AkemiSubOverlay, defineAkemiSubOverlay } from '@akemisub/element';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server, userEvent } from 'vitest/browser';
+import { primeCanvases } from '../src/browser-engine.ts';
 import {
   canLoadTestVideo,
   cleanup,
@@ -127,6 +128,7 @@ const captionText = (overlay: AkemiSubOverlay) =>
 async function litAfterSettle(overlay: AkemiSubOverlay): Promise<number> {
   await expect.poll(() => overlay.subtitleEngine, { timeout: 5000 }).not.toBeNull();
   await settleEngine(overlay.subtitleEngine as NonNullable<typeof overlay.subtitleEngine>);
+  await primeCanvases([canvasOf(overlay)]);
   return lit(canvasOf(overlay));
 }
 

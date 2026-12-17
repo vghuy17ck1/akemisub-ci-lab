@@ -4,6 +4,7 @@ import { FontManager, FrameDriver, NO_NEXT_MS, SubtitleEngine } from '@akemisub/
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
+  primeCanvases,
   ReferenceRenderer,
   readCanvas,
   WorkerTracker,
@@ -135,6 +136,7 @@ describe.runIf(supported)('drawing ahead on a 23.976 fps video', () => {
         .poll(() => lastRenderMs, { timeout: 5000 })
         .toBe(Math.floor(video.currentTime * 1000 + 1e-6));
       await new Promise((resolve) => setTimeout(resolve, 150));
+      await primeCanvases();
       const graded = gradeFrames(
         readCanvas(container.querySelector('canvas') as HTMLCanvasElement),
         await reference.frame(lastRenderMs),

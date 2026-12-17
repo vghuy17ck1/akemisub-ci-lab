@@ -1,7 +1,7 @@
 // Shared by the video host tests: a real <video> in a positioned container, an engine on it, and
 // the scripts they play. Call `cleanup` after each test.
 import { SubtitleEngine, type VideoHost } from '@akemisub/core';
-import { readCanvas, WorkerTracker } from '../src/browser-engine.ts';
+import { primeCanvases, readCanvas, WorkerTracker } from '../src/browser-engine.ts';
 
 export const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 export const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
@@ -110,6 +110,7 @@ export function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> 
   });
 }
 
+/** Resolves when the engine has drawn every frame it asked for and nothing new came for a while. */
 export async function settle(engine: SubtitleEngine): Promise<void> {
   let stable = 0;
   let last = -1;
@@ -120,6 +121,7 @@ export async function settle(engine: SubtitleEngine): Promise<void> {
     stable = s.framesRequested === last && done >= s.framesRequested ? stable + 1 : 0;
     last = s.framesRequested;
   }
+  await primeCanvases();
 }
 
 export async function startEngine(

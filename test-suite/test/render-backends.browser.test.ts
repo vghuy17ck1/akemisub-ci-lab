@@ -10,6 +10,7 @@ import {
   WorkerTracker,
 } from '../src/browser-engine.ts';
 import type { Grade } from '../src/compare.ts';
+import { settle } from '../src/video-fixture.ts';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 const VIDEO_URL = new URL('../fixtures/video/playback-320x180.webm', import.meta.url).href;
@@ -92,18 +93,6 @@ function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
     video.addEventListener('seeked', () => resolve(), { once: true });
     video.currentTime = seconds;
   });
-}
-
-async function settle(engine: SubtitleEngine): Promise<void> {
-  let stable = 0;
-  let last = -1;
-  while (stable < 6) {
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    const s = engine.stats();
-    const done = s.framesDrawn + s.framesUnchanged + s.framesDropped;
-    stable = s.framesRequested === last && done >= s.framesRequested ? stable + 1 : 0;
-    last = s.framesRequested;
-  }
 }
 
 // Whether the browser can run the tier at all, found the way the engine finds it
