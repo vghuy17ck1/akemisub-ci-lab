@@ -131,7 +131,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
     expect([...video(p).textTracks].map((t) => t.mode)).not.toContain('hidden');
   });
 
-  it('gives the fallback cues to the selected placeholder', { timeout: TIMEOUT }, async () => {
+  it.skipIf(/macos/.test(String(import.meta.env['VITE_LAB_LABEL'])))('gives the fallback cues to the selected placeholder', { timeout: TIMEOUT }, async () => {
     const p = await open('hlsjs-video', HLS_URL);
     await expect.poll(() => state(p).textTrackList.length, { timeout: 10_000 }).toBeGreaterThan(1);
     await chooseOnceStarted(p, 'Other ASS');

@@ -29,6 +29,7 @@ done
 
 # Tests skipped by a hook in the exported test files, listed here so the log and summary show them
 known_open_tests=(
+  "macos|videojs.browser.test.ts: gives the fallback cues to the selected placeholder|the Mac WebKit and Safari session closes in this test, cause not found yet"
 )
 for entry in ${known_open_tests[@]+"${known_open_tests[@]}"}; do
   IFS='|' read -r pattern name reason <<<"$entry"
