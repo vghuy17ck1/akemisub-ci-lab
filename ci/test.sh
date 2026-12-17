@@ -60,6 +60,11 @@ keep_crash_reports() {
     find "$dir" -type f -newer "$crash_marker" -exec cp {} test-suite/results/crash-reports/ \; 2>/dev/null || true
   done
   echo "=== crash reports: $(ls test-suite/results/crash-reports | tr '\n' ' ')"
+  # WebKit ends a page process over its memory limit without a crash report; the system log says so
+  log show --last 3h --style compact \
+    --predicate 'process CONTAINS "WebContent" OR process CONTAINS "GPU" OR subsystem == "com.apple.WebKit"' 2>/dev/null |
+    grep -iE 'memory|terminat|jetsam|kill|crash|exceed' | tail -n 3000 > test-suite/results/webkit-log.txt || true
+  echo "=== webkit log lines: $(wc -l < test-suite/results/webkit-log.txt)"
 }
 on_exit() {
   keep_screenshots
