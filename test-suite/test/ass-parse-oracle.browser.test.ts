@@ -154,7 +154,7 @@ describe.runIf(server.browser === 'chromium')('ASS parser vs JASSUB libass oracl
     let checked = 0;
     for (const relPath of libassTestScripts) {
       const script = await commands.readFile(
-        `../akemisub/test-suite/.cache/libass-tests/${relPath}`,
+        `test-suite/.cache/libass-tests/${relPath}`,
       );
       checked++;
       const oracle = await parseWithLibass(script);

@@ -21,6 +21,8 @@
     "vitest": "catalog:",
     "vue": "catalog:",
     "@vitest/browser-webdriverio": "catalog:",
-    "webdriverio": "catalog:"
+    "webdriverio": "catalog:",
+    "esbuild": "catalog:",
+    "jassub": "catalog:"
   }
 }

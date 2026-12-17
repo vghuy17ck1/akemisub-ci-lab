@@ -56,7 +56,8 @@ function browserProject(target: Target, name: string, include: string[], exclude
       exclude,
       browser: {
         enabled: true,
-        headless: true,
+        // Safari has no headless mode, and the macOS runners have a desktop session
+        headless: target !== 'safari',
         provider: provider(target),
         instances: [{ browser: target === 'msedge' ? 'chromium' : target }],
       },

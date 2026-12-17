@@ -5,3 +5,4 @@ __screenshots__/
 .vitest-attachments/
 .DS_Store
 Thumbs.db
+samples/
