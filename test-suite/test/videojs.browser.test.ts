@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server } from 'vitest/browser';
 import { type MountedPlayer, mount } from '../examples/videojs/mount.ts';
+import { primeCanvases } from '../src/browser-engine.ts';
 import { DASH_URL, HLS_URL, hlsSupported } from '../src/stream-players.ts';
 import {
   canLoadTestVideo,
@@ -102,6 +103,7 @@ describe.runIf(supported && hlsSupported())('Video.js with hls.js', () => {
     await expect.poll(() => p.overlay.src, { timeout: 10_000 }).toBeTruthy();
     await seekTo(video(p), 0.75);
     await settle(engine);
+    await primeCanvases([canvasOf(p)]);
     expect(lit(canvasOf(p))).toBeGreaterThan(0);
     // the recipe only reads the modes: the menu's choice is what the player shows
     expect(state(p).textTrackList.find((t) => t.label === 'Japanese ASS')?.mode).toBe('showing');

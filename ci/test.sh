@@ -16,6 +16,15 @@ export VITE_LAB_LABEL="$label"
 node scripts/fetch-test-assets.ts
 mkdir -p test-suite/results
 
+# Failure screenshots are uploaded with the results, and each run of vitest may clear them
+keep_screenshots() {
+  if [ -d .vitest/attachments ]; then
+    mkdir -p test-suite/results/attachments
+    cp -R .vitest/attachments/. test-suite/results/attachments/
+  fi
+}
+trap keep_screenshots EXIT
+
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
   pnpm exec vitest run --project "$suite-$browser" \
     --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label.xml"
@@ -40,6 +49,7 @@ for f in "${files[@]}"; do
   perl ci/limit.pl "$file_limit_seconds" pnpm exec vitest run --project "$suite-$browser" "$f" \
     --reporter=default --reporter=junit --outputFile.junit="test-suite/results/junit-$suite-$label-$name.xml" ||
     { echo "=== failed: $f"; failed=$((failed + 1)); }
+  keep_screenshots
 done
 echo "$failed of ${#files[@]} files failed"
 [ "$failed" = 0 ]

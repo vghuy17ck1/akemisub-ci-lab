@@ -54,8 +54,9 @@ export async function afterFrames(count = 2): Promise<void> {
   }
 }
 
-/** `readCanvas` after the frames the browser needs to show what the GPU drew. */
+/** Reads a canvas once the browser has shown the frame the GPU drew. */
 export async function readShown(canvas: HTMLCanvasElement): Promise<ReturnType<typeof readCanvas>> {
+  await primeCanvases([canvas]);
   await afterFrames();
   return readCanvas(canvas);
 }
