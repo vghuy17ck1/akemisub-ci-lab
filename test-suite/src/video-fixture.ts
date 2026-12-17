@@ -145,11 +145,18 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
   });
 }
 
-export function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    video.addEventListener('seeked', () => resolve(), { once: true });
-    video.currentTime = seconds;
-  });
+const SEEK_ATTEMPTS = 3;
+const SEEK_TOLERANCE_S = 0.1;
+
+export async function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
+  // WebKit can report 'seeked' at the old time without moving, so a missed seek is asked again
+  for (let attempt = 0; attempt < SEEK_ATTEMPTS; attempt++) {
+    await new Promise<void>((resolve) => {
+      video.addEventListener('seeked', () => resolve(), { once: true });
+      video.currentTime = seconds;
+    });
+    if (Math.abs(video.currentTime - seconds) < SEEK_TOLERANCE_S) return;
+  }
 }
 
 /** Resolves when the engine has drawn every frame it asked for and nothing new came for a while. */
