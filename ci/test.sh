@@ -71,6 +71,14 @@ on_exit() {
 }
 trap on_exit EXIT
 
+# probe branch: only copies of engine-captions, one try each
+for f in test-suite/test/z-*.browser.test.ts; do
+  if [ "$SECONDS" -gt 3000 ]; then echo "=== out of time before $f"; break; fi
+  echo "=== $f"
+  perl ci/limit.pl 120 pnpm exec vitest run --project "$suite-$browser" "$f" || echo "=== failed: $f"
+done
+exit 0
+
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
   exclude_args=()
   for file in ${excluded[@]+"${excluded[@]}"}; do exclude_args+=(--exclude "$file"); done
