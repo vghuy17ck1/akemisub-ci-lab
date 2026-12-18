@@ -3,6 +3,7 @@
 import { AkemiSubError, isAkemiSubError, } from '../errors/akemisub-error.js';
 import { isPackedFont } from './font-signature.js';
 import { PROTOCOL_VERSION, } from './protocol.js';
+import { endWorkerLater } from './worker-end.js';
 export function toError(data) {
     return new AkemiSubError(data.code, data.message, {
         ...(data.details !== undefined && { details: data.details }),
@@ -16,6 +17,8 @@ export class WorkerClient {
     nextSeq = 1;
     nextTrack = 1;
     closed = false;
+    endLater = true;
+    video;
     // after `destroy`, the worker gets this long to release its device before it is terminated
     static destroyTimeoutMs = 500;
     stopTimer;
@@ -250,10 +253,11 @@ export class WorkerClient {
         await this.request((ref) => ({ type: 'settings', ref, update }));
     }
     /**
-     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
-     * after its 'destroyed' reply or after 500 ms.
+     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker released its
+     * device, or after 500 ms. A worker that answered is terminated later, once `video` or another
+     * media element of the page has data. With `endLater` false it is terminated at once.
      */
-    destroy() {
+    destroy(endLater = true, video) {
         if (this.stopped)
             return this.stopped;
         if (this.closed)
@@ -261,6 +265,8 @@ export class WorkerClient {
         this.stopped = new Promise((resolve) => {
             this.markStopped = resolve;
         });
+        this.endLater = endLater;
+        this.video = video;
         this.send({ type: 'destroy' });
         this.close(undefined, true);
         return this.stopped;
@@ -282,7 +288,7 @@ export class WorkerClient {
     receive(message) {
         if (this.closed) {
             if (message.type === 'destroyed')
-                this.terminateWorker();
+                this.finishStop(true);
             return;
         }
         switch (message.type) {
@@ -372,17 +378,23 @@ export class WorkerClient {
         this.close(error);
         this.options.onCrash?.(error);
     }
-    terminateWorker() {
+    // a worker that did not answer `destroyed` is ended at once
+    finishStop(released) {
+        if (!this.markStopped)
+            return;
         clearTimeout(this.stopTimer);
-        this.worker.terminate();
-        this.markStopped?.();
+        if (released && this.endLater)
+            endWorkerLater(this.worker, this.video);
+        else
+            this.worker.terminate();
+        this.markStopped();
         this.markStopped = undefined;
     }
     // `release` keeps the worker running until it reports its device released, or the timeout ends
     close(reason, release = false) {
         this.closed = true;
         if (release)
-            this.stopTimer = setTimeout(() => this.terminateWorker(), WorkerClient.destroyTimeoutMs);
+            this.stopTimer = setTimeout(() => this.finishStop(false), WorkerClient.destroyTimeoutMs);
         else
             this.worker.terminate();
         for (const fontWorker of this.fontWorkers.splice(0))

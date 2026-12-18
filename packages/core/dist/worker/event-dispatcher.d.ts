@@ -52,6 +52,7 @@ export declare const LOG_FRAMES = 512;
 export declare class EventDispatcher {
     private static readonly EARLY;
     private static readonly HEAVY;
+    private static readonly OBSERVE_MS;
     private static readonly RUN;
     private static readonly WINDOW_MS;
     private static readonly SEEK_MS;
@@ -79,7 +80,7 @@ export declare class EventDispatcher {
     /** The bytes of event text the arena holds. Read when it is made. */
     arenaBytes: number;
     tinyEventMs: number;
-    /** Loads and warms helpers when idle for a track that may have heavy frames. Tests of other rules turn it off. */
+    /** Loads and warms helpers when idle for a track that may have heavy frames, once a frame was slow. Tests of other rules turn it off. */
     idleLoad: boolean;
     /** The time one idle step of the cost pass works. */
     costSliceMs: number;
@@ -129,6 +130,7 @@ export declare class EventDispatcher {
     private pass;
     private seekFrame;
     private wanted;
+    private observed;
     private readonly heavy;
     private heavyCount;
     private heavyAt;
@@ -214,9 +216,9 @@ export declare class EventDispatcher {
     private keepsHelpers;
     /**
      * Work for when the worker has nothing to draw: predicts the cost of the track's frames in steps
-     * of `costSliceMs`, then, if some frame may be heavy, loads the helpers and warms each with the
-     * costliest frame it predicted. True while a call right away has more to do. Isolated pages have
-     * their helpers from the start, so they do none of it.
+     * of `costSliceMs`, then, if some frame may be heavy and one has taken over `OBSERVE_MS`, loads
+     * the helpers and warms each with the costliest frame predicted. True while a call right away has
+     * more to do. Isolated pages have their helpers from the start, so they do none of it.
      */
     idleStep(renderer: CpuRenderer, tileOrder: 4 | 5): boolean;
     private warmHelpers;

@@ -65,10 +65,7 @@ function whenListed(video: HTMLVideoElement, labels: string[]): Promise<Map<stri
   });
 }
 
-/**
- * Returns the function that disconnects. To tear the player down, call it, remove the overlay and
- * wait for `overlay.stopped`, then remove the player. On WebKit give it about a second first.
- */
+/** Returns the function that disconnects. */
 export async function connectAkemiSub(options: ConnectOptions): Promise<() => void> {
   const { media, video, overlay, tracks } = options;
   const renderStreamTrack = options.renderStreamTrack ?? notTtml;

@@ -63,11 +63,14 @@ export function releaseVideo(video: HTMLVideoElement): void {
   video.load();
 }
 
+// A worker whose engine told it to destroy is left to end as it does in an app.
 export function cleanup(): void {
   for (const fn of cleanups.splice(0)) fn();
   for (const e of engines.splice(0)) e.destroy();
   for (const h of hosts.splice(0)) h.destroy();
-  for (const w of tracker.all.splice(0)) w.terminate();
+  for (const w of tracker.all.splice(0)) {
+    if (!tracker.destroying.delete(w)) w.terminate();
+  }
   for (const el of elements.splice(0)) {
     for (const video of el.querySelectorAll('video')) releaseVideo(video);
     el.remove();
@@ -126,10 +129,15 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
   return new Promise<void>((resolve, reject) => {
     const fail = (why: string) => reject(new Error(`the test video ${why}: ${videoState(video)}`));
     const timer = setTimeout(() => fail('did not load in 20 s'), 20_000);
+    // a load can stall on Mac WebKit and Safari with no data, and a second try goes through
+    const retry = setTimeout(() => {
+      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) video.load();
+    }, 5_000);
     video.addEventListener(
       'loadeddata',
       () => {
         clearTimeout(timer);
+        clearTimeout(retry);
         resolve();
       },
       { once: true },
@@ -138,6 +146,7 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
       'error',
       () => {
         clearTimeout(timer);
+        clearTimeout(retry);
         fail('did not load');
       },
       { once: true },

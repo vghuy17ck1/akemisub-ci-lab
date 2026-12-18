@@ -149,8 +149,8 @@ export declare class SubtitleEngine {
     refresh(): void;
     /**
      * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
-     * resolves when the worker was told to end: after its 'destroyed' reply, or after 500 ms. The
-     * browser may release the worker's canvas and GPU context later.
+     * resolves when the worker released its device, or after 500 ms. The worker itself ends later:
+     * once a video or audio of the page has data.
      */
     destroy(): Promise<void>;
     private startFallback;
