@@ -20,9 +20,6 @@ on:
       gpu:
         description: Set to hardware to keep the real WebGPU adapter in Chromium
         default: ''
-      backend:
-        description: Backend of ours (auto, webgpu, webgl2, webgl1 or canvas2d)
-        default: auto
 jobs:
   compare:
     name: ${{ inputs.runner }} ${{ inputs.browser }}
@@ -37,7 +34,6 @@ jobs:
       LAB_GPU: ${{ inputs.gpu }}
       BROWSER: ${{ inputs.browser }}
       SAMPLE_LIST: ${{ inputs.samples }}
-      OURS_BACKEND: ${{ inputs.backend }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:

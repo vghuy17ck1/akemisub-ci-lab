@@ -32,13 +32,15 @@ beforeEach(async (context) => {
 
 afterEach(async () => {
   const mounted = players.splice(0);
-  for (const player of mounted) player.stop();
-  for (const host of hosts.splice(0)) host.remove();
-  // the overlay stops its engine after the removal, before cleanup() terminates the workers
+  // the overlay ends its engine before anything detaches the stream: WebKit can end the page when a
+  // stream is detached under a live engine and a new stream starts
+  for (const player of mounted) player.overlay.remove();
   for (const player of mounted) {
     await expect.poll(() => player.overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
   }
-  // the adapter has destroyed hls.js or dash.js by now, and the video gives its decoder back
+  for (const player of mounted) player.stop();
+  for (const host of hosts.splice(0)) host.remove();
+  // the video gives its decoder back
   for (const player of mounted) releaseVideo(video(player));
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
   cleanup();
