@@ -30,6 +30,12 @@ beforeEach(async (context) => {
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
 });
 
+const trace: string[] = [];
+async function step(line: string): Promise<void> {
+  trace.push(`${Math.round(performance.now())} ms ${line}`);
+  await server.commands.writeFile('results/videojs-ack.txt', `${trace.join('\n')}\n`);
+}
+
 afterEach(async () => {
   const mounted = players.splice(0);
   // the overlay ends its engine before anything detaches the stream: WebKit can end the page when a
@@ -38,10 +44,11 @@ afterEach(async () => {
   for (const player of mounted) {
     await expect.poll(() => player.overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
   }
+  // probe: wait only until every engine worker has been terminated (after its destroyed ack)
+  await expect.poll(() => tracker.created - tracker.terminated, { timeout: 5000 }).toBe(0);
+  await step(`workers created ${tracker.created}, terminated ${tracker.terminated}`);
   for (const player of mounted) player.stop();
   for (const host of hosts.splice(0)) host.remove();
-  // probe: let Video.js end hls.js (two frames after removal) before the video is released
-  await new Promise((resolve) => setTimeout(resolve, 500));
   // the video gives its decoder back
   for (const player of mounted) releaseVideo(video(player));
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
