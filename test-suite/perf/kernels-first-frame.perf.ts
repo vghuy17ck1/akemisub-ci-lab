@@ -4,12 +4,7 @@
 // Run: pnpm exec vitest run --project perf test-suite/perf/kernels-first-frame.perf.ts
 // PERF_BROWSER=firefox picks another browser.
 
-import {
-  type EngineOptions,
-  endParkedWorkers,
-  SubtitleEngine,
-  type WorkerLike,
-} from '@akemisub/core';
+import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
 import { expect, it } from 'vitest';
 import { commands, server } from 'vitest/browser';
@@ -66,7 +61,6 @@ async function once(
   const video = document.createElement('video');
   Object.defineProperty(video, 'requestVideoFrameCallback', { value: undefined });
   const workers: Worker[] = [];
-  endParkedWorkers();
   const options: EngineOptions = {
     video,
     container,

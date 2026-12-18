@@ -3,7 +3,7 @@
 // the engine stats. Runs with raster workers 'auto' and 0, filters off and on. Writes
 // test-suite/results/perf/gpu-filters-engine-<browser>.json.
 // Run: pnpm exec vitest run --project perf test-suite/perf/gpu-filters-engine.perf.ts
-import { endParkedWorkers, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import { SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { it } from 'vitest';
 import { commands, server } from 'vitest/browser';
 
@@ -44,7 +44,6 @@ it('GPU filters through the engine', async () => {
     })),
   );
   const workers: Worker[] = [];
-  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts) {
     const text = await commands.readFile(`test-suite/${path}`);

@@ -1,12 +1,7 @@
 // WebGL2 draws on a second canvas while the WebGPU device starts, then WebGPU takes over. The
 // worker's adapter request is held back here, so that WebGL2 always draws first.
-import {
-  type EngineOptions,
-  endParkedWorkers,
-  SubtitleEngine,
-  type WorkerLike,
-} from '@akemisub/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import { afterEach, describe, expect, it } from 'vitest';
 import { gradeFrames, readCanvas, readShown } from '../src/browser-engine.ts';
 import { webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource } from '../src/video-fixture.ts';
@@ -96,8 +91,6 @@ const lit = async (canvas: HTMLCanvasElement): Promise<number> => {
   for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 0) n++;
   return n;
 };
-
-beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();

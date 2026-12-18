@@ -6,9 +6,9 @@ import { cleanup, hosts, makeContainer, makeVideo } from '../src/video-fixture.t
 
 const renderers: CaptionRenderer[] = [];
 
-afterEach(async () => {
+afterEach(() => {
   for (const renderer of renderers.splice(0)) renderer.destroy();
-  await cleanup();
+  cleanup();
 });
 
 async function show(

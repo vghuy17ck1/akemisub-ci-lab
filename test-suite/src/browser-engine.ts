@@ -7,8 +7,6 @@ export class WorkerTracker {
   created = 0;
   terminated = 0;
   readonly all: Worker[] = [];
-  // workers whose engine told them to destroy: the client parks or ends them itself
-  readonly destroying = new Set<Worker>();
 
   create = (): WorkerLike => {
     const worker = new Worker(
@@ -17,11 +15,6 @@ export class WorkerTracker {
     );
     this.created++;
     this.all.push(worker);
-    const postMessage = worker.postMessage.bind(worker) as (...args: unknown[]) => void;
-    worker.postMessage = ((message: { type?: string }, ...rest: unknown[]) => {
-      if (message?.type === 'destroy') this.destroying.add(worker);
-      postMessage(message, ...rest);
-    }) as typeof worker.postMessage;
     const terminate = worker.terminate.bind(worker);
     worker.terminate = () => {
       this.terminated++;

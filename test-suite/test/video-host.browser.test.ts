@@ -119,6 +119,9 @@ describe.runIf(supported)('engine storage size', () => {
   });
 });
 
+// The matrices the renderer converts script colors for; must stay in step with colorSpaceOf
+const YUV_MATRICES = ['bt709', 'smpte170m', 'bt470bg', 'bt2020-ncl'];
+
 // The matrix the browser reports for a frame of the video, null when it does not say.
 async function browserMatrix(video: HTMLVideoElement): Promise<string | null> {
   if (typeof VideoFrame !== 'function') return null;
@@ -232,8 +235,8 @@ describe.runIf(supported)('video colors', () => {
     await loadSource(video);
     const told = await browserMatrix(video);
     await expect.poll(() => host.state.color.matrix).toBe(told);
-    if (told === null) {
-      // the browser does not tell (no VideoFrame, or unknown): the renderer leaves colors alone
+    if (told === null || !YUV_MATRICES.includes(told)) {
+      // the browser does not tell, or the frame is RGB: the renderer leaves colors alone
       expect(host.state.colorMatrix).toBeNull();
       return;
     }
@@ -352,7 +355,8 @@ describe.runIf(supported)('engine with the colors and the language of the host',
     });
     engines.push(engine);
     await loadSource(video);
-    if ((await browserMatrix(video)) !== null) {
+    const told = await browserMatrix(video);
+    if (told !== null && YUV_MATRICES.includes(told)) {
       await expect.poll(() => sentSetting(spy.sent, colorOf).length).toBeGreaterThan(0);
       expect(sentSetting(spy.sent, colorOf)[0]).toMatch(/^BT\./);
     }

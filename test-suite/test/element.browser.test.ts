@@ -1,10 +1,5 @@
 // M19 gate 1: <akemisub-overlay> over a real video, in its wrapping form and with `for`.
-import {
-  endParkedWorkers,
-  type RasterWorkerHandle,
-  VideoHost,
-  type WorkerLike,
-} from '@akemisub/core';
+import { type RasterWorkerHandle, VideoHost, type WorkerLike } from '@akemisub/core';
 import { type AkemiSubOverlay, defineAkemiSubOverlay } from '@akemisub/element';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server, userEvent } from 'vitest/browser';
@@ -24,8 +19,6 @@ import {
 } from '../src/video-fixture.ts';
 
 // The tests that play the video are skipped in WebKit when it never loads there. Other browsers fail.
-beforeEach(endParkedWorkers);
-
 beforeEach(async (context) => {
   workers = { made: 0, live: 0 };
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
@@ -34,10 +27,10 @@ beforeEach(async (context) => {
 const urls: string[] = [];
 const overlays: AkemiSubOverlay[] = [];
 
-afterEach(async () => {
+afterEach(() => {
   for (const overlay of overlays.splice(0)) overlay.remove();
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
-  await cleanup();
+  cleanup();
 });
 
 defineAkemiSubOverlay();
@@ -424,8 +417,7 @@ describe('<akemisub-overlay>', () => {
     overlay.fonts = [{ name: 'Lato2', data: await lato() }];
     await ready;
     expect(overlay.subtitleEngine).not.toBe(engine);
-    // the new engine may take the worker of the old one
-    expect(workers.made).toBeLessThanOrEqual(made + 1);
+    expect(workers.made).toBe(made + 1);
   });
 
   it('loads a new track when src changes', async () => {
@@ -484,9 +476,6 @@ describe('<akemisub-overlay>', () => {
     overlay.remove();
     await overlay.stopped;
     expect(overlay.subtitleEngine).toBeNull();
-    // the worker is kept for the next engine, not terminated
-    expect(workers.live).toBe(1);
-    endParkedWorkers();
     expect(workers.live).toBe(0);
   });
 
@@ -497,13 +486,11 @@ describe('<akemisub-overlay>', () => {
     });
     overlay.remove();
     await expect.poll(() => overlay.subtitleEngine).toBeNull();
-    await overlay.stopped;
-    expect(workers.live).toBe(1);
+    await expect.poll(() => workers.live).toBe(0);
     expect(layers(overlay).children).toHaveLength(0);
     const ready = whenReady(overlay);
     container.append(overlay);
     await ready;
-    expect(workers.made).toBe(1);
     await seekTo(video, 0.75);
     expect(await litAfterSettle(overlay)).toBeGreaterThan(0);
   });
@@ -525,22 +512,20 @@ describe('<akemisub-overlay>', () => {
     });
     for (let i = 0; i < 50; i++) {
       overlay.remove();
-      await overlay.stopped;
+      await expect.poll(() => overlay.subtitleEngine).toBeNull();
       const ready = whenReady(overlay);
       container.append(overlay);
       await ready;
     }
     expect(overlay.subtitleEngine).not.toBeNull();
-    // every engine took the worker of the one before
-    expect(workers.live).toBe(1);
-    expect(workers.made).toBe(1);
+    // the engine of every cycle but the last one was destroyed
+    await expect.poll(() => workers.live).toBe(1);
+    expect(workers.made).toBe(51);
     expect(layers(overlay).querySelectorAll('canvas')).toHaveLength(1);
     expect(layers(overlay).querySelectorAll('[data-akemisub-captions]')).toHaveLength(1);
     overlay.remove();
     await expect.poll(() => overlay.subtitleEngine).toBeNull();
-    await overlay.stopped;
-    endParkedWorkers();
-    expect(workers.live).toBe(0);
+    await expect.poll(() => workers.live).toBe(0);
     expect(layers(overlay).children).toHaveLength(0);
   }, 120_000);
 });

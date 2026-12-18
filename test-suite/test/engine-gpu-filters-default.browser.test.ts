@@ -1,7 +1,7 @@
 // The worker init the engine sends: GPU filters are on when no raster workers run, off with them,
 // and the option overrides either way.
-import { endParkedWorkers, SubtitleEngine, type WorkerLike } from '@akemisub/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import { afterEach, describe, expect, it } from 'vitest';
 
 const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
 const RASTER_WORKER_URL = new URL(
@@ -12,8 +12,6 @@ const RASTER_WORKER_URL = new URL(
 const workers: Worker[] = [];
 const engines: SubtitleEngine[] = [];
 const elements: HTMLElement[] = [];
-
-beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();

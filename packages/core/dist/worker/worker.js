@@ -18,14 +18,10 @@ const waiting = [];
 let starting = false;
 // the page asked to stop while the worker was still starting
 let destroying = false;
-// After `destroy` the worker waits for a new `init` and drops everything else the page sends.
-let idle = false;
-// Changes at each reset, so a start that was still running when the page destroyed it ends quietly.
-let generation = 0;
+let stopped = false;
 // Set when the page makes the raster workers, to take their ports and failures
 let pagePool = null;
-const makeFontUnpacker = () => new FontUnpacker(() => post({ type: 'font-worker-request' }));
-let fontUnpacker = makeFontUnpacker();
+const fontUnpacker = new FontUnpacker(() => post({ type: 'font-worker-request' }));
 // Nested workers are optional: when the browser refuses one, the layout worker makes every mask.
 function startRasterPool(count, url, kernels, fromPage) {
     if (count <= 0)
@@ -46,7 +42,6 @@ function startRasterPool(count, url, kernels, fromPage) {
 }
 async function start(message) {
     starting = true;
-    const mine = generation;
     try {
         if (message.version !== PROTOCOL_VERSION) {
             post({
@@ -75,10 +70,6 @@ async function start(message) {
         const deviceLoading = handover
             ? undefined
             : loadDevice().then((choice) => {
-                if (mine !== generation) {
-                    choice.device.destroy();
-                    return choice;
-                }
                 device = choice.device;
                 choice.device.onLost((reason, permanent) => post({
                     type: 'backend-lost',
@@ -95,8 +86,6 @@ async function start(message) {
         // the fonts of `init` load while the browser makes the device
         worker = await SubtitleWorker.create(message.init, handover?.sink ?? deviceLoading.then((choice) => choice.device), post, startRasterPool(message.init.rasterWorkers ?? 0, message.init.rasterWorkerUrl, message.init.kernels, message.init.rasterFromPage === true), kernelsLoading, fonts, (data) => fontUnpacker.unpack(data));
         const choice = await deviceLoading;
-        if (mine !== generation)
-            return;
         if (destroying)
             return finishDestroy();
         post({
@@ -111,52 +100,34 @@ async function start(message) {
         void handover?.finish(loadDevice, worker, request === 'auto');
     }
     catch (error) {
-        if (mine !== generation)
-            return;
         device?.destroy();
         device = undefined;
         if (destroying)
             return finishDestroy();
         post({ type: 'error', error: errorData(error) });
     }
-    finally {
-        if (mine === generation)
-            starting = false;
-    }
 }
-// Releases the device and forgets the track, so a new `init` can follow. The worker stays alive:
-// the page parks it, and terminates one that does not get here.
+// Releases the device and closes the worker. The page terminates a worker that does not get here.
 function finishDestroy() {
+    if (stopped)
+        return;
+    stopped = true;
     worker?.handle({ type: 'destroy' });
     handover?.stop();
     device?.destroy();
-    generation++;
-    worker = undefined;
-    device = undefined;
-    handover = null;
-    pagePool = null;
-    waiting.length = 0;
-    starting = false;
-    destroying = false;
-    fontUnpacker.fail();
-    fontUnpacker = makeFontUnpacker();
-    idle = true;
     post({ type: 'destroyed' });
+    globalThis.close();
 }
 scope.addEventListener('message', (event) => {
     const message = event.data;
-    if (idle && message.type !== 'init')
-        return;
     if (message.type === 'init') {
         if (worker || starting)
             post({
                 type: 'error',
                 error: { code: 'invalid-state', message: 'the worker is already initialized' },
             });
-        else {
-            idle = false;
+        else
             void start(message);
-        }
     }
     else if (message.type === 'canvas-shown') {
         handover?.shown();
