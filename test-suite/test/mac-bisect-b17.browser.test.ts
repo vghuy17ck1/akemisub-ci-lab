@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b11, a cut of B (no native cue hider: sheets with ::cue and the data-akemisub-cues attribute are dropped). B is: a plain <video> with plain hls.js, wrapped by an
+// Lab only, for the probe-vjs branch. Variant b17, a cut of B (only the data-akemisub-native-hidden attribute is skipped; sheets stay). B is: a plain <video> with plain hls.js, wrapped by an
 // <akemisub-overlay> that shows an ASS track and has a placeholder track as its native fallback,
 // three rounds in one page.
 import '@akemisub/element/define';
@@ -22,7 +22,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b11.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b17.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -68,7 +68,7 @@ if (mac) {
       set(sheets: CSSStyleSheet[]) {
         const kept = sheets.filter((sheet) => {
           const text = [...sheet.cssRules].map((rule) => rule.cssText).join('');
-          const cue = text.includes('::cue');
+          const cue = false && text.includes('::cue');
           if (cue) note('::cue sheet dropped');
           return !cue;
         });
@@ -80,8 +80,8 @@ if (mac) {
   sheetsOf(ShadowRoot.prototype);
   const setAttribute = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function (this: Element, name: string, value: string): void {
-    if (this instanceof HTMLVideoElement && name === 'data-akemisub-cues') {
-      note('data-akemisub-cues skipped');
+    if (this instanceof HTMLVideoElement && name === 'data-akemisub-native-hidden') {
+      note(`${name} skipped`);
       return;
     }
     setAttribute.call(this, name, value);
