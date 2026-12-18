@@ -67,8 +67,18 @@ function browserProject(target: Target, name: string, include: string[], exclude
 
 const targets: Target[] = ['chromium', 'msedge', 'firefox', 'webkit', 'safari'];
 
+// Safari under WebDriver can crash when a worker logs and then ends, as the Vite client does.
+const quietViteClient = {
+  name: 'quiet-vite-client',
+  transform(code: string, id: string) {
+    if (!id.includes('vite/dist/client/client.mjs')) return undefined;
+    return `${code.replaceAll('console.debug(', 'quiet(')}\nfunction quiet() {}`;
+  },
+};
+
 export default defineConfig({
   plugins: [
+    quietViteClient,
     vue({
       template: { compilerOptions: { isCustomElement: (tag) => tag === 'akemisub-overlay' } },
     }),
