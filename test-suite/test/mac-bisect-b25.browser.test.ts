@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b23, a cut of b19 (only the listener groups and the presentation getters off, VideoFrame and rVFC on). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
+// Lab only, for the probe-vjs branch. Variant b25, a cut of b19 (the video is paused and left alone for 300 ms before hls.destroy(), and the reads of currentTime and paused made by the product are counted per phase). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
 // SubtitleEngine.create is called directly, with no <akemisub-overlay>, on the video of a plain
 // hls.js round. Three rounds in one page.
 import Hls from 'hls.js';
@@ -12,7 +12,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b23.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b25.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,48 +35,30 @@ function loaded(video: HTMLVideoElement): Promise<void> {
 const mac = /macos/.test(String(import.meta.env['VITE_LAB_LABEL']));
 
 
-// Listeners that the engine and the host add are skipped, the test's own are kept: the caller is
-// told apart by its stack, which names the core or element package.
+// Reads of currentTime and paused that come from the core or element package are counted by the
+// phase of the round, found by the stack of the caller.
 const FROM_PRODUCT = /packages\/(core|element)\//;
-const skipped = new Map<string, number>();
+let phase = 'other';
+const reads = new Map<string, number>();
+const readsText = (): string =>
+  [...reads].map(([key, n]) => `${key} x${n}`).join(', ') || 'no product reads';
 
-function blockListeners(
-  appliesTo: (target: EventTarget) => boolean,
-  types: readonly string[],
-): void {
-  const previous = EventTarget.prototype.addEventListener;
-  EventTarget.prototype.addEventListener = function (
-    this: EventTarget,
-    type: string,
-    ...rest: unknown[]
-  ): void {
-    if (types.includes(type) && appliesTo(this) && FROM_PRODUCT.test(new Error().stack ?? '')) {
-      skipped.set(type, (skipped.get(type) ?? 0) + 1);
-      return;
-    }
-    (previous as (...args: unknown[]) => void).call(this, type, ...rest);
-  } as typeof EventTarget.prototype.addEventListener;
+function countReads(name: 'currentTime' | 'paused'): void {
+  const original = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, name) as PropertyDescriptor;
+  Object.defineProperty(HTMLMediaElement.prototype, name, {
+    ...original,
+    get(this: HTMLMediaElement) {
+      if (phase !== 'other' && FROM_PRODUCT.test(new Error().stack ?? '')) {
+        const key = `${name} in ${phase}`;
+        reads.set(key, (reads.get(key) ?? 0) + 1);
+      }
+      return (original.get as () => unknown).call(this);
+    },
+  });
 }
-
-function stubGetter(proto: object, name: string, value: unknown): void {
-  Object.defineProperty(proto, name, { configurable: true, get: () => value });
-}
-
-const offText = (): string => {
-  const g = globalThis as { VideoFrame?: unknown };
-  const v = HTMLVideoElement.prototype as { requestVideoFrameCallback?: unknown };
-  const counted = [...skipped].map(([type, n]) => `${type} x${n}`).join(', ') || 'no listener skipped yet';
-  return `VideoFrame ${typeof g.VideoFrame}, requestVideoFrameCallback ${typeof v.requestVideoFrameCallback}, ${counted}`;
-};
-
 if (mac) {
-  blockListeners((target) => target instanceof HTMLMediaElement, ['enterpictureinpicture', 'leavepictureinpicture', 'webkitpresentationmodechanged', 'webkitbeginfullscreen', 'webkitendfullscreen', 'webkitcurrentplaybacktargetiswirelesschanged']);
-  blockListeners((target) => target instanceof HTMLMediaElement, ['loadedmetadata', 'resize', 'emptied', 'loadeddata', 'seeked', 'pause', 'play', 'playing', 'ratechange']);
-  blockListeners((target) => target instanceof TextTrackList, ['change', 'addtrack', 'removetrack']);
-  stubGetter(HTMLMediaElement.prototype, 'remote', undefined);
-  stubGetter(HTMLMediaElement.prototype, 'webkitCurrentPlaybackTargetIsWireless', false);
-  stubGetter(HTMLVideoElement.prototype, 'webkitPresentationMode', 'inline');
-  stubGetter(HTMLVideoElement.prototype, 'webkitDisplayingFullscreen', false);
+  countReads('currentTime');
+  countReads('paused');
 }
 
 async function onePlayer(round: number): Promise<void> {
@@ -94,7 +76,7 @@ async function onePlayer(round: number): Promise<void> {
   // the container is never put in the document
   const hls = new Hls();
   hls.subtitleDisplay = false;
-  await step(`round ${round}: attach, container ${container.isConnected ? 'in the document' : 'detached'}; off: ${offText()}`);
+  await step(`round ${round}: attach, container ${container.isConnected ? 'in the document' : 'detached'}`);
   hls.loadSource(HLS_URL);
   hls.attachMedia(video);
   await loaded(video);
@@ -105,12 +87,20 @@ async function onePlayer(round: number): Promise<void> {
   await video.play().catch(() => {});
   await sleep(800);
   await step(`round ${round}: played to ${video.currentTime.toFixed(2)}, active events ${engine.stats().activeEvents}`);
+  video.pause();
+  phase = 'wait';
+  await sleep(300);
+  phase = 'destroy';
   hls.destroy();
+  phase = 'after';
+  await step(`round ${round}: paused 300 ms, then hls.destroy(); product reads so far: ${readsText()}`);
   await engine.destroy();
   wrap.remove();
   releaseVideo(video);
   cleanup();
-  await step(`round ${round}: torn down; off: ${offText()}`);
+  await sleep(300);
+  phase = 'other';
+  await step(`round ${round}: torn down; product reads: ${readsText()}`);
 }
 
 async function run(): Promise<void> {
@@ -125,6 +115,6 @@ async function run(): Promise<void> {
   await step('end');
 }
 
-describe.runIf(mac && hlsSupported())('b23', () => {
+describe.runIf(mac && hlsSupported())('b25', () => {
   it('three rounds in one page', { timeout: 180_000 }, run);
 });
