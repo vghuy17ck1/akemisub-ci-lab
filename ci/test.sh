@@ -71,12 +71,16 @@ on_exit() {
 }
 trap on_exit EXIT
 
-# probe branch: only copies of engine-captions, one try each
+# probe branch: only the standalone repros, one try each
 for f in test-suite/test/z-*.browser.test.ts; do
   if [ "$SECONDS" -gt 3000 ]; then echo "=== out of time before $f"; break; fi
   echo "=== $f"
   perl ci/limit.pl 120 pnpm exec vitest run --project "$suite-$browser" "$f" || echo "=== failed: $f"
 done
+if [ "$(uname -s)" = Darwin ]; then
+  log show --last 2h --style compact  --predicate 'process CONTAINS "WebContent" OR process CONTAINS "GPU" OR subsystem == "com.apple.WebKit"' 2>/dev/null |
+    grep -E 'AddTrack|invalid message|unresponsive' > test-suite/results/addtrack-log.txt || true
+fi
 exit 0
 
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
