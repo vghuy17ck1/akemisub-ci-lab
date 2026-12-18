@@ -69,6 +69,7 @@ if (gpu) {
 }
 
 // A thread that is stuck shows a gap here, a slow await does not
+const summaryMs = Number(scope['__traceSummaryMs'] ?? 1000);
 let last = performance.now();
 let ticks = 0;
 let maxGap = 0;
@@ -80,10 +81,10 @@ const timer = setInterval(() => {
   ticks++;
   if (gap > maxGap) maxGap = gap;
   if (gap > 150) say(`tick gap ${Math.round(gap)} ms`);
-  if (now - reported >= 1000) {
+  if (now - reported >= summaryMs) {
     say(`ticks ${ticks}, max gap ${Math.round(maxGap)} ms`);
     reported = now;
     maxGap = 0;
   }
-  if (ticks > 3000) clearInterval(timer);
+  if (ticks > 6000) clearInterval(timer);
 }, 50);
