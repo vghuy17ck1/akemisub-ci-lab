@@ -5,7 +5,7 @@
 // Run: pnpm exec vitest run --project perf test-suite/perf/raster-pool-frame.perf.ts
 // VITE_PERF_SCRIPT=beastars keeps the scripts whose path has that text, VITE_PERF_WASM=1 uses the
 // kernels in every thread.
-import { FontManager } from '@akemisub/core';
+import { endParkedWorkers, FontManager } from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
 import { it } from 'vitest';
 import { commands, server } from 'vitest/browser';
@@ -217,6 +217,7 @@ it.runIf(server.browser === 'chromium')(
         await pooled.render(t);
         frames.push({ ms: performance.now() - frameStart, jobs: pool.jobs });
       }
+      endParkedWorkers();
       for (const w of workers) w.terminate();
 
       const steady = frames.slice(SKIP);

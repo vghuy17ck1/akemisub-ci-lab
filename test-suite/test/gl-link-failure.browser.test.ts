@@ -1,6 +1,11 @@
 // The WebGL shaders are checked at the first draw. When they do not link, `auto` moves to the next
 // tier and a named tier reports an error. The worker here is made to find the WebGL2 link failed.
-import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import {
+  type EngineOptions,
+  endParkedWorkers,
+  SubtitleEngine,
+  type WorkerLike,
+} from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readShown } from '../src/browser-engine.ts';
 import { webglInWorker } from '../src/gpu-features.ts';
@@ -87,6 +92,7 @@ async function show(backend: NonNullable<EngineOptions['backend']>) {
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

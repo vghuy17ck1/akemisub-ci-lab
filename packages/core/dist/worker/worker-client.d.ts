@@ -61,6 +61,9 @@ export declare function toError(data: WorkerErrorData): AkemiSubError;
 export declare class WorkerClient {
     private readonly pending;
     private readonly worker;
+    private readonly routed;
+    private readonly key;
+    private keep;
     private readonly options;
     private nextRef;
     private nextSeq;
@@ -115,10 +118,11 @@ export declare class WorkerClient {
     /** Changes settings. Rejects with `invalid-argument` for a bad value and changes nothing. */
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
     /**
-     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
-     * after its 'destroyed' reply or after 500 ms.
+     * Stops the worker. Open requests reject with `aborted`. The worker releases its device and
+     * resets, and is then parked for the next client. Resolves once it is parked, or terminated: after
+     * 500 ms without its 'destroyed' reply, when `keep` is false, or when two workers are parked.
      */
-    destroy(): Promise<void>;
+    destroy(keep?: boolean): Promise<void>;
     private request;
     private send;
     private receive;
@@ -127,6 +131,6 @@ export declare class WorkerClient {
     private settle;
     private fail;
     private crash;
-    private terminateWorker;
+    private finishStop;
     private close;
 }

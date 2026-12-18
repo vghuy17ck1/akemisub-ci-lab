@@ -1,6 +1,11 @@
 // engine.destroy() lets the worker release its GPU device before the worker is terminated. The
 // worker here is booted through a shim that reports a lost WebGL context and a destroyed GPUDevice.
-import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import {
+  type EngineOptions,
+  endParkedWorkers,
+  SubtitleEngine,
+  type WorkerLike,
+} from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PROTOCOL_VERSION } from '../../packages/core/dist/worker/protocol.js';
 import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
@@ -88,12 +93,43 @@ const reported = (what: string) => () => reports.includes(what);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
   reports.length = 0;
 });
 
 describe.runIf(supported)('a worker that is told to destroy', () => {
+  it('takes a new init after destroyed, and drops what comes between', async () => {
+    const worker = shimmedWorker();
+    const messages: string[] = [];
+    worker.addEventListener('message', (event) => messages.push(event.data.type));
+    const init = (): void => {
+      const canvas = document.createElement('canvas').transferControlToOffscreen();
+      worker.postMessage(
+        {
+          type: 'init',
+          version: PROTOCOL_VERSION,
+          canvas,
+          init: { width: 320, height: 180, backend: 'canvas2d' },
+          fonts: [LATO_URL],
+        },
+        [canvas],
+      );
+    };
+    init();
+    await expect.poll(() => messages, { timeout: 8000 }).toContain('ready');
+    worker.postMessage({ type: 'destroy' });
+    // a frame request after destroy belongs to the engine that ended
+    worker.postMessage({ type: 'frame', seq: 1, timeMs: 0 });
+    await expect.poll(() => messages, { timeout: 5000 }).toContain('destroyed');
+    messages.length = 0;
+    init();
+    await expect.poll(() => messages, { timeout: 8000 }).toContain('ready');
+    expect(messages).toEqual(['ready']);
+    expect(reports.filter((r) => r.startsWith('unhandled'))).toEqual([]);
+  });
+
   it.runIf(hasWebgl2)('loses the WebGL context of a webgl2 engine', async () => {
     const engine = await started('webgl2');
     await expect.poll(() => engine.stats().backend, { timeout: 8000 }).toBe('webgl2');
@@ -111,7 +147,7 @@ describe.runIf(supported)('a worker that is told to destroy', () => {
     expect(reports.filter((r) => r.startsWith('unhandled'))).toEqual([]);
   });
 
-  it('resolves destroy() only after the worker was terminated', async () => {
+  it('parks the worker when destroy() resolves, and ends it with endParkedWorkers()', async () => {
     const container = document.createElement('div');
     container.style.cssText = 'position:relative;width:320px;height:180px';
     const video = document.createElement('video');
@@ -133,13 +169,14 @@ describe.runIf(supported)('a worker that is told to destroy', () => {
     expect(tracker.created).toBe(created + 1);
     const done = engine.destroy();
     expect(engine.destroy()).toBe(done);
-    // the worker answers 'destroyed' in a later task, so it is still running here
-    expect(tracker.terminated).toBe(terminated);
+    // the worker answers 'destroyed' in a later task, so it is not parked here
     await done;
+    expect(tracker.terminated).toBe(terminated);
+    endParkedWorkers();
     expect(tracker.terminated).toBe(terminated + 1);
   });
 
-  it('answers destroyed and closes when destroy comes before the worker is ready', async () => {
+  it('answers destroyed when destroy comes before the worker is ready', async () => {
     const worker = shimmedWorker();
     const messages: string[] = [];
     const canvas = document.createElement('canvas').transferControlToOffscreen();

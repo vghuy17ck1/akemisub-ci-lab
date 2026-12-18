@@ -4,7 +4,12 @@
 // Run: pnpm exec vitest run --project perf test-suite/perf/kernels-first-frame.perf.ts
 // PERF_BROWSER=firefox picks another browser.
 
-import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import {
+  type EngineOptions,
+  endParkedWorkers,
+  SubtitleEngine,
+  type WorkerLike,
+} from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
 import { expect, it } from 'vitest';
 import { commands, server } from 'vitest/browser';
@@ -85,6 +90,7 @@ async function once(
     return { createMs: t1 - t0, firstFrameMs: performance.now() - tLoad };
   } finally {
     engine.destroy();
+    endParkedWorkers();
     for (const w of workers) w.terminate();
     container.remove();
   }

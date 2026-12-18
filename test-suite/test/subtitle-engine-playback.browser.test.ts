@@ -2,6 +2,7 @@
 // graded against the CPU reference, destroy leaving nothing behind, and the M07 catalog gate.
 import {
   collectFontUses,
+  endParkedWorkers,
   type FontEvent,
   FontManager,
   parseAss,
@@ -54,6 +55,7 @@ async function lato(): Promise<Uint8Array> {
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });
@@ -385,7 +387,6 @@ describe.runIf(supported)('destroy', () => {
   it('leaves no worker, canvas, listener or observer after 50 create and destroy cycles', async () => {
     const font = await lato();
     const createdBefore = tracker.created;
-    const terminatedBefore = tracker.terminated;
     const container = makeContainer(VIDEO_WIDTH, VIDEO_HEIGHT);
     const video = document.createElement('video');
     container.append(video);
@@ -424,13 +425,14 @@ describe.runIf(supported)('destroy', () => {
         });
         await engine.setFonts({ fonts: [{ name: 'Lato', data: font }] });
         await engine.select(await engine.load({ text: SCRIPT }));
-        engine.destroy();
+        await engine.destroy();
       }
     } finally {
       globalThis.ResizeObserver = OriginalObserver;
     }
-    expect(tracker.created - createdBefore).toBe(50);
-    expect(tracker.terminated - terminatedBefore).toBe(50);
+    // every engine takes the worker of the one before
+    expect(tracker.created - createdBefore).toBe(1);
+    endParkedWorkers();
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
     expect(active.size).toBe(0);
     expect(

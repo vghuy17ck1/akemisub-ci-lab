@@ -892,7 +892,7 @@ export class SubtitleEngine {
         // `this.backend` is still unknown when WebGPU is lost before the worker reported its tier
         if (!this.lostBackends.includes(backend))
             this.lostBackends.push(backend);
-        void this.client.destroy();
+        void this.client.destroy(false);
         void this.recover(new AkemiSubError('worker-failed', reason));
     }
     // The worker died: report it, then start a new one and put everything back.
@@ -1192,7 +1192,7 @@ export class SubtitleEngine {
         this.failed = true;
         for (const stop of this.hostListeners.splice(0))
             stop();
-        void this.client?.destroy();
+        void this.client?.destroy(false);
     }
 }
 /** Starts an engine. See `SubtitleEngine.create`. */

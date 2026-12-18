@@ -1,6 +1,6 @@
 // M19 gate 2: the plain HTML, React, Vue and Svelte examples in test-suite/examples, each mounted in
 // a page and shown to draw captions over its video and to clean up when it is removed.
-import type { EngineFontSource, WorkerLike } from '@akemisub/core';
+import { type EngineFontSource, endParkedWorkers, type WorkerLike } from '@akemisub/core';
 import type { AkemiSubOverlay } from '@akemisub/element';
 import '@akemisub/element/define';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -89,7 +89,13 @@ async function showsCaptions(overlay: AkemiSubOverlay): Promise<void> {
 
 async function removed(overlay: AkemiSubOverlay): Promise<void> {
   await expect.poll(() => overlay.subtitleEngine).toBeNull();
-  await expect.poll(() => live).toBe(0);
+  await overlay.stopped;
+}
+
+// the engines kept their workers for the next engine, so those are ended here
+function workersEnded(): void {
+  endParkedWorkers();
+  expect(live).toBe(0);
 }
 
 describe('framework examples', () => {
@@ -122,6 +128,7 @@ describe('framework examples', () => {
     container.replaceChildren();
     await removed(wrapping);
     await removed(separate);
+    workersEnded();
   });
 
   const frameworks = [
@@ -150,6 +157,7 @@ describe('framework examples', () => {
       stop = () => {};
       expect(container.querySelector('akemisub-overlay')).toBeNull();
       await removed(overlay);
+      workersEnded();
     },
   );
 });

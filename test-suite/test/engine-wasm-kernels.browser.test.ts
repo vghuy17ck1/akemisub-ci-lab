@@ -3,6 +3,7 @@
 
 import {
   type EngineOptions,
+  endParkedWorkers,
   type KernelSource,
   SubtitleEngine,
   type WorkerLike,
@@ -112,6 +113,7 @@ function lit(container: HTMLElement): number {
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

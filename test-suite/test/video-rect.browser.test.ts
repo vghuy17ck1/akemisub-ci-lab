@@ -1,6 +1,12 @@
 // The displayed video rectangle (M15): the math is checked against what the browser draws, by
 // looking for the picture in a screenshot, and the engine canvas is checked against the rectangle.
-import { createVideoRect, measureVideoRect, SubtitleEngine, type VideoRect } from '@akemisub/core';
+import {
+  createVideoRect,
+  endParkedWorkers,
+  measureVideoRect,
+  SubtitleEngine,
+  type VideoRect,
+} from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { WorkerTracker } from '../src/browser-engine.ts';
@@ -31,6 +37,7 @@ const engines: SubtitleEngine[] = [];
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

@@ -1,6 +1,6 @@
 // Shared by the video host tests: a real <video> in a positioned container, an engine on it, and
 // the scripts they play. Call `cleanup` after each test.
-import { SubtitleEngine, type VideoHost } from '@akemisub/core';
+import { endParkedWorkers, SubtitleEngine, type VideoHost } from '@akemisub/core';
 import { afterFrames, primeCanvases, readCanvas, WorkerTracker } from '../src/browser-engine.ts';
 
 export const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
@@ -67,6 +67,7 @@ export function cleanup(): void {
   for (const fn of cleanups.splice(0)) fn();
   for (const e of engines.splice(0)) e.destroy();
   for (const h of hosts.splice(0)) h.destroy();
+  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) {
     for (const video of el.querySelectorAll('video')) releaseVideo(video);

@@ -3,6 +3,7 @@
 import {
   type EngineEventMap,
   type EngineOptions,
+  endParkedWorkers,
   type FrameDone,
   SubtitleEngine,
   type SubtitleTrack,
@@ -99,6 +100,7 @@ function lit(container: HTMLElement): number {
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
+  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });
@@ -404,8 +406,17 @@ describe.runIf(supported)('subtitle engine', () => {
       terminated = true;
       terminate();
     };
-    engine.destroy();
-    await expect.poll(() => terminated, { timeout: 10_000 }).toBe(true);
+    await engine.destroy();
+    // the client of the new worker ends when it is up, and parks the worker
+    await expect
+      .poll(
+        () => {
+          endParkedWorkers();
+          return terminated;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
   });
 
