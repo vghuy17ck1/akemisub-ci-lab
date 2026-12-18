@@ -88,6 +88,11 @@ else
   done
 fi
 
+# probe branch: only the split probes
+if [ "$suite" = browser ]; then
+  files=(test-suite/test/p{5,6,7,8,9}-safari-display-*.browser.test.ts test-suite/test/p10-safari-display-*.browser.test.ts)
+fi
+
 # Safari on the macos-26 runner cannot read a canvas back (run 50122681012). When the probe says
 # so, these files are skipped: every failure they had was a canvas read.
 pixel_files=(
