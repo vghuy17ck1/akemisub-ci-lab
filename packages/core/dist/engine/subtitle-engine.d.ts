@@ -150,7 +150,7 @@ export declare class SubtitleEngine {
     /**
      * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
      * resolves when the worker released its device, or after 500 ms. The worker itself ends later:
-     * 1 s after a video of an engine has new data, else after 30 s.
+     * once a video or audio of the page has data.
      */
     destroy(): Promise<void>;
     private startFallback;

@@ -118,8 +118,8 @@ export declare class WorkerClient {
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
     /**
      * Stops the worker. Open requests reject with `aborted`. Resolves when the worker released its
-     * device, or after 500 ms. A worker that answered is terminated later: 1 s after `video` or the video of
-     * a live engine has new data, else after 30 s. With `endLater` false it is terminated at once.
+     * device, or after 500 ms. A worker that answered is terminated later, once `video` or another
+     * media element of the page has data. With `endLater` false it is terminated at once.
      */
     destroy(endLater?: boolean, video?: EventTarget): Promise<void>;
     private request;

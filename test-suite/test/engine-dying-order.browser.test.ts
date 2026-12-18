@@ -1,6 +1,6 @@
 // The engine ends after the stream detached, three rounds on one page. WebKit can end the page
-// when a worker ends at that moment, so the engine's worker ends later: once the next engine's video
-// has data. Each round has a new <video>, as an app that makes one per episode.
+// when a worker ends with no stream loaded and one attaches soon after, so the engine's worker waits
+// until a video has data. Each round has a new <video>, as an app that makes one per episode.
 import Hls from 'hls.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server } from 'vitest/browser';
@@ -79,10 +79,14 @@ describe.runIf(supported && hlsSupported())('an engine that ends after its strea
     const first = tracker.all.length;
     for (let i = 0; i < ROUNDS; i++) await round(waitMs, i === ROUNDS - 1);
     expect(tracker.created - created).toBe(ROUNDS);
-    // every worker but the last one ended long before 30 s
+    // every worker but the last one ended when the next round's video had data
     const earlier = tracker.all.slice(first, -1);
-    await expect
-      .poll(() => earlier.filter((w) => tracker.ended.has(w)).length, { timeout: 5000 })
-      .toBe(ROUNDS - 1);
+    expect(earlier.filter((w) => tracker.ended.has(w))).toHaveLength(ROUNDS - 1);
+    // no stream is loaded now, so the last one waits, and ends when the next one has data
+    const last = tracker.all.at(-1) as Worker;
+    await sleep(2000);
+    expect(tracker.ended.has(last)).toBe(false);
+    await round(waitMs, true);
+    expect(tracker.ended.has(last)).toBe(true);
   });
 });
