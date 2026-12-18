@@ -71,6 +71,19 @@ on_exit() {
 }
 trap on_exit EXIT
 
+# probe branch: only the window probes, one try each, stopping before the job limit
+for f in test-suite/test/q-*.browser.test.ts; do
+  if [ "$SECONDS" -gt 3600 ]; then echo "=== out of time before $f"; break; fi
+  echo "=== $f"
+  perl ci/limit.pl 90 pnpm exec vitest run --project "$suite-$browser" "$f" || echo "=== failed: $f"
+done
+if [ "$(uname -s)" = Darwin ]; then
+  log show --last 2h --style compact \
+    --predicate 'process CONTAINS "WebContent" OR process CONTAINS "GPU" OR subsystem == "com.apple.WebKit"' 2>/dev/null |
+    grep -E 'AddTrack|invalid message|unresponsive' > test-suite/results/addtrack-log.txt || true
+fi
+exit 0
+
 if [ "$browser" != safari ] && [ "$browser" != webkit ]; then
   exclude_args=()
   for file in ${excluded[@]+"${excluded[@]}"}; do exclude_args+=(--exclude "$file"); done
