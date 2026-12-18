@@ -8,6 +8,7 @@ export declare class AkemiSubOverlay extends Base {
     private readonly changed;
     private scheduled;
     private queue;
+    private stopping;
     private engine;
     private engineVideo;
     private loaded;
@@ -72,6 +73,11 @@ export declare class AkemiSubOverlay extends Base {
     set options(value: OverlayEngineOptions | undefined);
     /** The engine while it runs, for calls the element has no property for. */
     get subtitleEngine(): SubtitleEngine | null;
+    /**
+     * Resolves once the engine that this element stopped last has told its worker to end, and right
+     * away when there is none. The browser may release the worker's canvas and GPU context later.
+     */
+    get stopped(): Promise<void>;
     /** The video the element covers, or null. */
     get video(): HTMLVideoElement | null;
     /**

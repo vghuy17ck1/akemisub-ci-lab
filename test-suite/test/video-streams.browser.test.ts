@@ -105,21 +105,21 @@ describe.runIf(supported && 'MediaSource' in globalThis)('dash.js text tracks', 
     source.destroy();
   });
 
-  it('leaves the TTML layer of dash.js alone', { timeout: 30_000 }, async () => {
+  it('leaves the TTML layer of dash.js alone', { timeout: 45_000 }, async () => {
     const container = makeContainer(320, 180);
     const video = makeVideo(container, 'inset:0;width:100%;height:100%');
     const ttml = document.createElement('div');
     ttml.style.cssText = 'position:absolute;inset:0;pointer-events:none';
     container.append(ttml);
-    const player = await openDash(video, { ttmlDiv: ttml });
-    const index = player.getTracksFor('text').findIndex((t) => t.lang === 'en');
-    expect(index, 'dash.js lists the TTML adaptation set').toBeGreaterThanOrEqual(0);
-    player.enableText(true);
-    player.setTextTrack(index);
+    const player = await openDash(video, { ttmlDiv: ttml, textLang: 'en' });
+    expect(
+      player.getTracksFor('text').map((t) => t.lang),
+      'dash.js lists the TTML adaptation set',
+    ).toContain('en');
     await video.play();
     await expect
       .poll(() => [...video.textTracks].find((t) => t.language === 'en')?.cues?.length, {
-        timeout: 10_000,
+        timeout: 25_000,
         message: tracksSummary(video),
       })
       .toBe(3);

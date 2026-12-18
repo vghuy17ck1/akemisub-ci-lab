@@ -57,6 +57,7 @@ export declare class SubtitleEngine {
     private showNative;
     private fallback;
     private fallbackToken;
+    private stopping;
     private fallbackTrack;
     private sentBars;
     private sentInset;
@@ -146,8 +147,12 @@ export declare class SubtitleEngine {
     stats(): EngineStats;
     /** Draws the frame for the current video time again. */
     refresh(): void;
-    /** Stops the worker, removes the canvas and frees everything. Safe to call twice. */
-    destroy(): void;
+    /**
+     * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
+     * resolves when the worker was told to end: after its 'destroyed' reply, or after 500 ms. The
+     * browser may release the worker's canvas and GPU context later.
+     */
+    destroy(): Promise<void>;
     private startFallback;
     private selectFallback;
     private convertForFallback;

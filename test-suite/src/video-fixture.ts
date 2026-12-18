@@ -56,12 +56,22 @@ export function onCleanup(fn: () => void): void {
   cleanups.push(fn);
 }
 
+// Safari keeps the decoder of a removed video until it is collected
+export function releaseVideo(video: HTMLVideoElement): void {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
 export function cleanup(): void {
   for (const fn of cleanups.splice(0)) fn();
   for (const e of engines.splice(0)) e.destroy();
   for (const h of hosts.splice(0)) h.destroy();
   for (const w of tracker.all.splice(0)) w.terminate();
-  for (const el of elements.splice(0)) el.remove();
+  for (const el of elements.splice(0)) {
+    for (const video of el.querySelectorAll('video')) releaseVideo(video);
+    el.remove();
+  }
 }
 
 export function makeContainer(width: number, height: number): HTMLElement {
@@ -88,7 +98,7 @@ export function canLoadTestVideo(): Promise<boolean> {
   canLoad ??= new Promise<boolean>((resolve) => {
     const video = document.createElement('video');
     const done = (ok: boolean): void => {
-      video.remove();
+      releaseVideo(video);
       resolve(ok);
     };
     video.muted = true;
@@ -135,11 +145,18 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
   });
 }
 
-export function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    video.addEventListener('seeked', () => resolve(), { once: true });
-    video.currentTime = seconds;
-  });
+const SEEK_ATTEMPTS = 3;
+const SEEK_TOLERANCE_S = 0.1;
+
+export async function seekTo(video: HTMLVideoElement, seconds: number): Promise<void> {
+  // WebKit can report 'seeked' at the old time without moving, so a missed seek is asked again
+  for (let attempt = 0; attempt < SEEK_ATTEMPTS; attempt++) {
+    await new Promise<void>((resolve) => {
+      video.addEventListener('seeked', () => resolve(), { once: true });
+      video.currentTime = seconds;
+    });
+    if (Math.abs(video.currentTime - seconds) < SEEK_TOLERANCE_S) return;
+  }
 }
 
 /** Resolves when the engine has drawn every frame it asked for and nothing new came for a while. */

@@ -15,6 +15,7 @@ import {
   readBack as readCanvas,
   waitReady,
 } from '../src/gpu-compare.ts';
+import { webglWorks, webgpuWorks } from '../src/gpu-features.ts';
 import { particleScript } from '../src/particle-script.ts';
 
 const WIDTH = 480;
@@ -51,7 +52,7 @@ async function run(device: RenderDevice, canvas: OffscreenCanvas): Promise<void>
 }
 
 describe.skipIf(typeof OffscreenCanvas === 'undefined')('particles on the GPU devices', () => {
-  it('WebGL2 matches the CPU compositor', async () => {
+  it.skipIf(!webglWorks('webgl2'))('WebGL2 matches the CPU compositor', async () => {
     const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
     const device = new WebGl2Device(canvas);
     try {
@@ -63,9 +64,8 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('particles on the GPU de
   });
 
   it('WebGPU matches the CPU compositor', async (ctx) => {
-    const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-    if (!(await gpu?.requestAdapter().catch(() => null))) {
-      ctx.skip();
+    if (!(await webgpuWorks())) {
+      ctx.skip('WebGPU cannot finish a frame here');
       return;
     }
     const canvas = new OffscreenCanvas(WIDTH, HEIGHT);

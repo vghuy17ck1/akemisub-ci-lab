@@ -1,6 +1,7 @@
 // The real module worker: protocol, fonts and drawing on a transferred canvas.
 import { type FrameDone, WorkerClient, type WorkerLike } from '@akemisub/core';
 import { expect, it } from 'vitest';
+import { webgpuBroken } from '../src/gpu-features.ts';
 
 const SCRIPT = `[Script Info]
 ScriptType: v4.00+
@@ -31,7 +32,9 @@ function litPixels(canvas: HTMLCanvasElement): number {
 // Safari 16.4 and newer have the API. Playwright's WebKit build on Windows does not, so skip it there.
 it.runIf('transferControlToOffscreen' in HTMLCanvasElement.prototype)(
   'draws a track on the canvas the worker owns',
-  async () => {
+  async (ctx) => {
+    if (await webgpuBroken())
+      return ctx.skip('auto picks WebGPU here, and its device cannot finish a frame');
     const element = document.createElement('canvas');
     document.body.append(element);
     const frames: FrameDone[] = [];

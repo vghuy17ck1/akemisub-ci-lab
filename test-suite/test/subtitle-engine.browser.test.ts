@@ -9,6 +9,7 @@ import {
   type WorkerLike,
 } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { webgpuBroken } from '../src/gpu-features.ts';
 
 const SCRIPT = `[Script Info]
 ScriptType: v4.00+
@@ -349,6 +350,8 @@ describe.runIf(supported)('subtitle engine', () => {
   });
 
   it('starts on the next tier when the worker reports a lost backend', async (ctx) => {
+    if (await webgpuBroken())
+      return ctx.skip('auto picks WebGPU here, and its device cannot finish a frame');
     const { engine, container, seek } = await start({ backend: 'auto' });
     await expect.poll(() => engine.stats().backend, { timeout: 5000 }).toBeDefined();
     const changes: string[] = [];

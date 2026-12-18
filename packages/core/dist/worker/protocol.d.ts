@@ -300,6 +300,10 @@ export type FromWorker =
     readonly reason: string;
     readonly backend: BackendType;
     readonly permanent?: boolean;
+}
+/** The worker released its device after `destroy` and closes itself. */
+ | {
+    readonly type: 'destroyed';
 } | {
     readonly type: 'loaded';
     readonly ref: number;

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, server } from 'vitest/browser';
 import { LiveTrackWatcher } from '../../packages/core/dist/captions/live-track.js';
 import { hideNativeCues } from '../../packages/core/dist/captions/native/native-hide.js';
+import { canReadCanvas } from '../src/gpu-features.ts';
 import {
   canLoadTestVideo,
   cleanup,
@@ -22,6 +23,32 @@ beforeEach(async (context) => {
 });
 
 afterEach(cleanup);
+
+async function decode(base64: string): Promise<Uint8ClampedArray> {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+  context.drawImage(bitmap, 0, 0);
+  return context.getImageData(0, 0, canvas.width, canvas.height).data;
+}
+
+// pixels whose color differs by more than a rounding step
+function differing(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
+  expect(a.length).toBe(b.length);
+  let count = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const delta = Math.max(
+      Math.abs((a[i] as number) - (b[i] as number)),
+      Math.abs((a[i + 1] as number) - (b[i + 1] as number)),
+      Math.abs((a[i + 2] as number) - (b[i + 2] as number)),
+    );
+    if (delta > 8) count++;
+  }
+  return count;
+}
 
 const HIDDEN = 'data-akemisub-native-hidden';
 
@@ -242,7 +269,18 @@ describe('a live TextTrack', () => {
     const none = await grab();
     expect(hidden).not.toBe(drawn);
     expect(hidden).toBe(none);
-    expect(again).toBe(drawn);
+    // the redraw of a native cue is not byte for byte the same file on every browser
+    if (!canReadCanvas()) {
+      expect(again).toBe(drawn);
+      return;
+    }
+    const [drawnPixels, againPixels, nonePixels] = await Promise.all([
+      decode(drawn),
+      decode(again),
+      decode(none),
+    ]);
+    expect(differing(againPixels, nonePixels), 'the cue is drawn again').toBeGreaterThan(150);
+    expect(differing(againPixels, drawnPixels), 'the same picture as before').toBeLessThan(40);
   });
 });
 

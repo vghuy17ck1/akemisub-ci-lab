@@ -108,6 +108,7 @@ export class Handover {
     worker;
     waiting = false; // for the page to show the main canvas
     kept = false; // the first device is the tier
+    stopped = false;
     lost;
     constructor(first, post) {
         this.post = post;
@@ -137,13 +138,23 @@ export class Handover {
     async finish(load, worker, auto) {
         this.worker = worker;
         await this.firstFrameShown(worker);
+        if (this.stopped)
+            return;
         let device;
         try {
             device = (await load()).device;
+            if (this.stopped) {
+                device.destroy();
+                return;
+            }
             await device.whenWarm?.();
         }
         catch (error) {
             this.keep(error, auto);
+            return;
+        }
+        if (this.stopped) {
+            device.destroy();
             return;
         }
         device.onLost((reason, permanent = false) => this.post({ type: 'backend-lost', reason, permanent, backend: device.backend }));
@@ -167,6 +178,10 @@ export class Handover {
             await nextFrame();
         }
         this.post(report);
+    }
+    /** The worker is closing: no device starts after this, and one that did is destroyed. */
+    stop() {
+        this.stopped = true;
     }
     /** The page shows the main canvas now. */
     shown() {

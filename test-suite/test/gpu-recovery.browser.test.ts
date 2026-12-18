@@ -17,6 +17,7 @@ import {
   readBack as readCanvas,
   waitReady,
 } from '../src/gpu-compare.ts';
+import { webglWorks, webgpuWorks } from '../src/gpu-features.ts';
 import { particleScript } from '../src/particle-script.ts';
 
 const WIDTH = 480;
@@ -94,81 +95,89 @@ describe.skipIf(typeof OffscreenCanvas === 'undefined')('a lost GPU context', ()
   ] as const;
 
   for (const [name, id, make] of webgl) {
-    it(`${name} draws the last frame again when the context comes back`, async () => {
-      const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-      const first = make(canvas);
-      const ext = (canvas.getContext(id) as WebGLRenderingContext).getExtension(
-        'WEBGL_lose_context',
-      );
-      await recovers(
-        canvas,
-        first,
-        () => Promise.resolve(make(canvas)),
-        () => {
-          // a context can be restored only after the lost event has been handled
-          canvas.addEventListener(
-            'webglcontextlost',
-            () => setTimeout(() => ext?.restoreContext()),
-            {
-              once: true,
-            },
-          );
-          ext?.loseContext();
-        },
-      );
-    });
+    it.skipIf(!webglWorks(id))(
+      `${name} draws the last frame again when the context comes back`,
+      async () => {
+        const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+        const first = make(canvas);
+        const ext = (canvas.getContext(id) as WebGLRenderingContext).getExtension(
+          'WEBGL_lose_context',
+        );
+        await recovers(
+          canvas,
+          first,
+          () => Promise.resolve(make(canvas)),
+          () => {
+            // a context can be restored only after the lost event has been handled
+            canvas.addEventListener(
+              'webglcontextlost',
+              () => setTimeout(() => ext?.restoreContext()),
+              {
+                once: true,
+              },
+            );
+            ext?.loseContext();
+          },
+        );
+      },
+    );
 
-    it(`${name} tells its owner when the context does not come back`, async () => {
-      const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-      const device = new RecoveringDevice(
-        canvas,
-        make(canvas),
-        () => Promise.resolve(make(canvas)),
-        200,
-      );
-      const reasons: string[] = [];
-      device.onLost((reason) => reasons.push(reason));
-      device.resize(WIDTH, HEIGHT);
-      (canvas.getContext(id) as WebGLRenderingContext)
-        .getExtension('WEBGL_lose_context')
-        ?.loseContext();
-      await expect.poll(() => reasons.length, { timeout: 5000 }).toBe(1);
-      expect(reasons[0]).toContain('lost');
-      // a plan after that draws nothing and does not throw
-      device.present(await makePlan());
-      device.destroy();
-    });
+    it.skipIf(!webglWorks(id))(
+      `${name} tells its owner when the context does not come back`,
+      async () => {
+        const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+        const device = new RecoveringDevice(
+          canvas,
+          make(canvas),
+          () => Promise.resolve(make(canvas)),
+          200,
+        );
+        const reasons: string[] = [];
+        device.onLost((reason) => reasons.push(reason));
+        device.resize(WIDTH, HEIGHT);
+        (canvas.getContext(id) as WebGLRenderingContext)
+          .getExtension('WEBGL_lose_context')
+          ?.loseContext();
+        await expect.poll(() => reasons.length, { timeout: 5000 }).toBe(1);
+        expect(reasons[0]).toContain('lost');
+        // a plan after that draws nothing and does not throw
+        device.present(await makePlan());
+        device.destroy();
+      },
+    );
 
-    it(`${name} gives the tier up when its shaders do not link`, async () => {
-      const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-      const first = make(canvas);
-      const gl = canvas.getContext(id) as WebGLRenderingContext;
-      // the first draw finds the program broken
-      const query = gl.getProgramParameter.bind(gl);
-      gl.getProgramParameter = (program, name) =>
-        name === gl.LINK_STATUS ? false : query(program, name);
-      let remade = 0;
-      const device = new RecoveringDevice(canvas, first, () => {
-        remade++;
-        return Promise.resolve(make(canvas));
-      });
-      const reasons: string[] = [];
-      device.onLost((reason) => reasons.push(reason));
-      device.resize(WIDTH, HEIGHT);
-      const plan = await makePlan();
-      device.present(plan);
-      device.present(plan);
-      await expect.poll(() => reasons.length).toBe(1);
-      expect(reasons[0]).toContain('shader program');
-      expect(remade).toBe(0);
-      device.destroy();
-    });
+    it.skipIf(!webglWorks(id))(
+      `${name} gives the tier up when its shaders do not link`,
+      async () => {
+        const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+        const first = make(canvas);
+        const gl = canvas.getContext(id) as WebGLRenderingContext;
+        // the first draw finds the program broken
+        const query = gl.getProgramParameter.bind(gl);
+        gl.getProgramParameter = (program, name) =>
+          name === gl.LINK_STATUS ? false : query(program, name);
+        let remade = 0;
+        const device = new RecoveringDevice(canvas, first, () => {
+          remade++;
+          return Promise.resolve(make(canvas));
+        });
+        const reasons: string[] = [];
+        device.onLost((reason) => reasons.push(reason));
+        device.resize(WIDTH, HEIGHT);
+        const plan = await makePlan();
+        device.present(plan);
+        device.present(plan);
+        await expect.poll(() => reasons.length).toBe(1);
+        expect(reasons[0]).toContain('shader program');
+        expect(remade).toBe(0);
+        device.destroy();
+      },
+    );
   }
 
   it('WebGPU draws the last frame again on a new device', async (ctx) => {
-    const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-    if (!(await gpu?.requestAdapter().catch(() => null))) {
-      ctx.skip();
+    if (!(await webgpuWorks())) {
+      ctx.skip('WebGPU cannot finish a frame here');
       return;
     }
     const canvas = new OffscreenCanvas(WIDTH, HEIGHT);

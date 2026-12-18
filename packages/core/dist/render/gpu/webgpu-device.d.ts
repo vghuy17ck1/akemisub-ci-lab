@@ -29,6 +29,8 @@ export declare class WebGpuDevice implements RenderDevice {
     private atlasPages;
     private pending;
     private readonly unfinished;
+    private readonly frameDone;
+    private readonly queueFailed;
     private readonly colorAttachment;
     private readonly passDescriptor;
     private readonly commands;
@@ -59,7 +61,7 @@ export declare class WebGpuDevice implements RenderDevice {
     whenReady(limitMs: number): Promise<boolean>;
     present(plan: FramePlan, matrix?: readonly number[]): void;
     clear(): void;
-    onLost(callback: (reason: string) => void): void;
+    onLost(callback: (reason: string, permanent?: boolean) => void): void;
     onFilterFailure(callback: (reason: string) => void): void;
     prepareFilters(): void;
     private failFilters;

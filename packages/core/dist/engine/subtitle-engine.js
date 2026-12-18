@@ -50,6 +50,7 @@ export class SubtitleEngine {
     fallback = null;
     // counts selections, so a conversion that finishes late is dropped
     fallbackToken = 0;
+    stopping;
     fallbackTrack = null;
     // the margins last sent for the black bars
     sentBars = '';
@@ -407,10 +408,14 @@ export class SubtitleEngine {
         if (!this.destroyed)
             this.host.requestFrame();
     }
-    /** Stops the worker, removes the canvas and frees everything. Safe to call twice. */
+    /**
+     * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
+     * resolves when the worker was told to end: after its 'destroyed' reply, or after 500 ms. The
+     * browser may release the worker's canvas and GPU context later.
+     */
     destroy() {
-        if (this.destroyed)
-            return;
+        if (this.stopping)
+            return this.stopping;
         this.destroyed = true;
         for (const stop of this.hostListeners.splice(0))
             stop();
@@ -424,10 +429,11 @@ export class SubtitleEngine {
         this.fallbackToken++;
         this.fallback?.destroy();
         this.fallback = null;
-        this.client?.destroy();
+        this.stopping = this.client?.destroy() ?? Promise.resolve();
         this.removeCanvases();
         this.tracks.clear();
         this.emitter.clear();
+        return this.stopping;
     }
     // ---- native fallback ----
     startFallback() {
@@ -590,7 +596,7 @@ export class SubtitleEngine {
         }
         if (this.destroyed) {
             // destroy() ran while the worker started, and it has not seen this client
-            this.client.destroy();
+            this.stopping = this.client.destroy();
             this.removeCanvases();
             return;
         }
@@ -886,7 +892,7 @@ export class SubtitleEngine {
         // `this.backend` is still unknown when WebGPU is lost before the worker reported its tier
         if (!this.lostBackends.includes(backend))
             this.lostBackends.push(backend);
-        this.client.destroy();
+        void this.client.destroy();
         void this.recover(new AkemiSubError('worker-failed', reason));
     }
     // The worker died: report it, then start a new one and put everything back.
@@ -1186,7 +1192,7 @@ export class SubtitleEngine {
         this.failed = true;
         for (const stop of this.hostListeners.splice(0))
             stop();
-        this.client?.destroy();
+        void this.client?.destroy();
     }
 }
 /** Starts an engine. See `SubtitleEngine.create`. */

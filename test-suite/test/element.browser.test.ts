@@ -467,6 +467,18 @@ describe('<akemisub-overlay>', () => {
     expect((await missing).code).toBe('track-load-failed');
   });
 
+  it('says when the worker was terminated after the element is removed', async () => {
+    const { overlay } = await wrapping((el) => {
+      el.setAttribute('src', blobUrl(SYNC_SCRIPT));
+      el.setAttribute('type', 'ass');
+    });
+    expect(workers.live).toBe(1);
+    overlay.remove();
+    await overlay.stopped;
+    expect(overlay.subtitleEngine).toBeNull();
+    expect(workers.live).toBe(0);
+  });
+
   it('stops on disconnect and starts again on reconnect', async () => {
     const { container, overlay, video } = await wrapping((el) => {
       el.setAttribute('src', blobUrl(SYNC_SCRIPT));
@@ -474,7 +486,7 @@ describe('<akemisub-overlay>', () => {
     });
     overlay.remove();
     await expect.poll(() => overlay.subtitleEngine).toBeNull();
-    expect(workers.live).toBe(0);
+    await expect.poll(() => workers.live).toBe(0);
     expect(layers(overlay).children).toHaveLength(0);
     const ready = whenReady(overlay);
     container.append(overlay);
@@ -507,13 +519,13 @@ describe('<akemisub-overlay>', () => {
     }
     expect(overlay.subtitleEngine).not.toBeNull();
     // the engine of every cycle but the last one was destroyed
-    expect(workers.live).toBe(1);
+    await expect.poll(() => workers.live).toBe(1);
     expect(workers.made).toBe(51);
     expect(layers(overlay).querySelectorAll('canvas')).toHaveLength(1);
     expect(layers(overlay).querySelectorAll('[data-akemisub-captions]')).toHaveLength(1);
     overlay.remove();
     await expect.poll(() => overlay.subtitleEngine).toBeNull();
-    expect(workers.live).toBe(0);
+    await expect.poll(() => workers.live).toBe(0);
     expect(layers(overlay).children).toHaveLength(0);
   }, 120_000);
 });
