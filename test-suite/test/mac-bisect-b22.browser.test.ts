@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b20: the engine on the same video with a plain container div over it in the page, and no element or shadow root.
+// Lab only, for the probe-vjs branch. Variant b22, a cut of b19 (only VideoFrame and rVFC off). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
 // SubtitleEngine.create is called directly, with no <akemisub-overlay>, on the video of a plain
 // hls.js round. Three rounds in one page.
 import Hls from 'hls.js';
@@ -12,7 +12,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b20.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b22.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -34,6 +34,47 @@ function loaded(video: HTMLVideoElement): Promise<void> {
 
 const mac = /macos/.test(String(import.meta.env['VITE_LAB_LABEL']));
 
+
+// Listeners that the engine and the host add are skipped, the test's own are kept: the caller is
+// told apart by its stack, which names the core or element package.
+const FROM_PRODUCT = /packages\/(core|element)\//;
+const skipped = new Map<string, number>();
+
+function blockListeners(
+  appliesTo: (target: EventTarget) => boolean,
+  types: readonly string[],
+): void {
+  const previous = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (
+    this: EventTarget,
+    type: string,
+    ...rest: unknown[]
+  ): void {
+    if (types.includes(type) && appliesTo(this) && FROM_PRODUCT.test(new Error().stack ?? '')) {
+      skipped.set(type, (skipped.get(type) ?? 0) + 1);
+      return;
+    }
+    (previous as (...args: unknown[]) => void).call(this, type, ...rest);
+  } as typeof EventTarget.prototype.addEventListener;
+}
+
+function stubGetter(proto: object, name: string, value: unknown): void {
+  Object.defineProperty(proto, name, { configurable: true, get: () => value });
+}
+
+const offText = (): string => {
+  const g = globalThis as { VideoFrame?: unknown };
+  const v = HTMLVideoElement.prototype as { requestVideoFrameCallback?: unknown };
+  const counted = [...skipped].map(([type, n]) => `${type} x${n}`).join(', ') || 'no listener skipped yet';
+  return `VideoFrame ${typeof g.VideoFrame}, requestVideoFrameCallback ${typeof v.requestVideoFrameCallback}, ${counted}`;
+};
+
+if (mac) {
+  Reflect.deleteProperty(globalThis, 'VideoFrame');
+  Reflect.deleteProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback');
+  Reflect.deleteProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback');
+}
+
 async function onePlayer(round: number): Promise<void> {
   // the video is in the page in both variants
   const wrap = document.createElement('div');
@@ -46,10 +87,10 @@ async function onePlayer(round: number): Promise<void> {
   wrap.append(video);
   const container = document.createElement('div');
   container.style.cssText = 'position:absolute;inset:0;width:320px;height:180px';
-  wrap.append(container);
+  // the container is never put in the document
   const hls = new Hls();
   hls.subtitleDisplay = false;
-  await step(`round ${round}: attach, container ${container.isConnected ? 'in the document' : 'detached'}`);
+  await step(`round ${round}: attach, container ${container.isConnected ? 'in the document' : 'detached'}; off: ${offText()}`);
   hls.loadSource(HLS_URL);
   hls.attachMedia(video);
   await loaded(video);
@@ -65,7 +106,7 @@ async function onePlayer(round: number): Promise<void> {
   wrap.remove();
   releaseVideo(video);
   cleanup();
-  await step(`round ${round}: torn down`);
+  await step(`round ${round}: torn down; off: ${offText()}`);
 }
 
 async function run(): Promise<void> {
@@ -80,6 +121,6 @@ async function run(): Promise<void> {
   await step('end');
 }
 
-describe.runIf(mac && hlsSupported())('b20', () => {
+describe.runIf(mac && hlsSupported())('b22', () => {
   it('three rounds in one page', { timeout: 180_000 }, run);
 });

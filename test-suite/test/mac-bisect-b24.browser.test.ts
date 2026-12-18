@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b19: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
+// Lab only, for the probe-vjs branch. Variant b24, a cut of b19 (the engine is destroyed before hls.destroy(), each round). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
 // SubtitleEngine.create is called directly, with no <akemisub-overlay>, on the video of a plain
 // hls.js round. Three rounds in one page.
 import Hls from 'hls.js';
@@ -12,7 +12,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b19.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b24.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,8 +60,9 @@ async function onePlayer(round: number): Promise<void> {
   await video.play().catch(() => {});
   await sleep(800);
   await step(`round ${round}: played to ${video.currentTime.toFixed(2)}, active events ${engine.stats().activeEvents}`);
-  hls.destroy();
   await engine.destroy();
+  await step(`round ${round}: engine destroyed, hls.js still attached`);
+  hls.destroy();
   wrap.remove();
   releaseVideo(video);
   cleanup();
@@ -80,6 +81,6 @@ async function run(): Promise<void> {
   await step('end');
 }
 
-describe.runIf(mac && hlsSupported())('b19', () => {
+describe.runIf(mac && hlsSupported())('b24', () => {
   it('three rounds in one page', { timeout: 180_000 }, run);
 });
