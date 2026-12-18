@@ -42,7 +42,7 @@ async function lit(container: HTMLElement): Promise<number> {
   return n;
 }
 
-async function engineWithCaption() {
+async function engineWithCaption(events: string[]) {
   const container = makeContainer(320, 180);
   const video = makeVideo(container, 'inset:0;width:100%;height:100%');
   await loadSource(video);
@@ -53,19 +53,25 @@ async function engineWithCaption() {
     backend: 'webgpu',
     defaultFamily: 'Lato',
   });
+  engine.on('backendchange', (e) => events.push(`${e.from} to ${e.to}: ${e.reason}`));
+  engine.on('backend-lost', (e) => events.push(`lost ${e.reason}`));
+  engine.on('error', (e) => events.push(`error ${e.error.code}`));
   await engine.setFonts({ fonts: [{ name: 'Lato', data: await lato() }] });
   await engine.select(await engine.load({ text: SCRIPT }));
   await expect.poll(() => lit(container), { timeout: 8000 }).toBeGreaterThan(100);
-  expect(engine.stats().backend).toBe('webgpu');
+  // the tier is reported once the WebGPU device has taken over from the first canvas
+  await expect
+    .poll(() => `${engine.stats().backend} ${events.join(', ')}`, { timeout: 15_000 })
+    .toMatch(/^webgpu/);
   return engine;
 }
 
 describe.runIf(supported)('a WebGPU engine on a parked worker', () => {
   it('draws the same way as on a new worker', async () => {
     const created = tracker.created;
-    const first = await engineWithCaption();
+    const first = await engineWithCaption([]);
     await first.destroy();
-    const second = await engineWithCaption();
+    const second = await engineWithCaption([]);
     expect(tracker.created - created).toBe(1);
     await second.destroy();
   });

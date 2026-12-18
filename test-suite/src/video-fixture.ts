@@ -64,8 +64,8 @@ export function releaseVideo(video: HTMLVideoElement): void {
   video.load();
 }
 
-// Engines end the way an app ends them: their workers park. Only a worker no engine parked is
-// ended here, one made by hand or left by an engine that failed.
+// Engines end the way an app ends them: their workers park. Only a worker no engine parked or is
+// still ending is ended here, one made by hand or left by an engine that failed.
 export async function cleanup(): Promise<void> {
   const fns = cleanups.splice(0);
   const ending = engines.splice(0);
@@ -75,7 +75,9 @@ export async function cleanup(): Promise<void> {
   for (const fn of fns) fn();
   await Promise.all(ending.map((e) => e.destroy()));
   for (const h of ownHosts) h.destroy();
-  for (const w of made) if (!isParkedWorker(w as unknown as WorkerLike)) w.terminate();
+  for (const w of made) {
+    if (!isParkedWorker(w as unknown as WorkerLike) && !tracker.destroying.delete(w)) w.terminate();
+  }
   for (const el of ownElements) {
     for (const video of el.querySelectorAll('video')) releaseVideo(video);
     el.remove();

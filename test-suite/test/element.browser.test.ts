@@ -424,7 +424,8 @@ describe('<akemisub-overlay>', () => {
     overlay.fonts = [{ name: 'Lato2', data: await lato() }];
     await ready;
     expect(overlay.subtitleEngine).not.toBe(engine);
-    expect(workers.made).toBe(made + 1);
+    // the new engine may take the worker of the old one
+    expect(workers.made).toBeLessThanOrEqual(made + 1);
   });
 
   it('loads a new track when src changes', async () => {

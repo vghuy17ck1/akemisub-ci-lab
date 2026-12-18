@@ -119,6 +119,10 @@ async function start(message) {
             return finishDestroy();
         post({ type: 'error', error: errorData(error) });
     }
+    finally {
+        if (mine === generation)
+            starting = false;
+    }
 }
 // Releases the device and forgets the track, so a new `init` can follow. The worker stays alive:
 // the page parks it, and terminates one that does not get here.
