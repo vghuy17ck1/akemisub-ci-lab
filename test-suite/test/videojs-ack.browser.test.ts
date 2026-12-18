@@ -30,6 +30,12 @@ beforeEach(async (context) => {
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
 });
 
+const ended = new WeakSet<Worker>();
+const terminateWorker = Worker.prototype.terminate;
+Worker.prototype.terminate = function (this: Worker) {
+  ended.add(this);
+  terminateWorker.call(this);
+};
 const trace: string[] = [];
 async function step(line: string): Promise<void> {
   trace.push(`${Math.round(performance.now())} ms ${line}`);
@@ -45,8 +51,9 @@ afterEach(async () => {
     await expect.poll(() => player.overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
   }
   // probe: wait only until every engine worker has been terminated (after its destroyed ack)
-  await expect.poll(() => tracker.created - tracker.terminated, { timeout: 5000 }).toBe(0);
-  await step(`workers created ${tracker.created}, terminated ${tracker.terminated}`);
+  const start = performance.now();
+  await expect.poll(() => tracker.all.filter((w) => !ended.has(w)).length, { timeout: 5000 }).toBe(0);
+  await step(`${tracker.all.length} workers ended, waited ${Math.round(performance.now() - start)} ms`);
   for (const player of mounted) player.stop();
   for (const host of hosts.splice(0)) host.remove();
   // the video gives its decoder back
