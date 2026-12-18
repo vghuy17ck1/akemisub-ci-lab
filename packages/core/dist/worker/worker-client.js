@@ -3,6 +3,7 @@
 import { AkemiSubError, isAkemiSubError, } from '../errors/akemisub-error.js';
 import { isPackedFont } from './font-signature.js';
 import { PROTOCOL_VERSION, } from './protocol.js';
+import { parkWorker, routeWorker, takeParkedWorker } from './worker-park.js';
 export function toError(data) {
     return new AkemiSubError(data.code, data.message, {
         ...(data.details !== undefined && { details: data.details }),
@@ -11,6 +12,10 @@ export function toError(data) {
 export class WorkerClient {
     pending = new Map();
     worker;
+    routed;
+    // the `createWorker` function, or the default one: a parked worker goes to the same kind
+    key;
+    keep = true;
     options;
     nextRef = 1;
     nextSeq = 1;
@@ -29,17 +34,20 @@ export class WorkerClient {
     backend;
     /** Why each better tier was not used. */
     skipped = [];
-    constructor(worker, options) {
-        this.worker = worker;
+    constructor(routed, key, options) {
+        this.routed = routed;
+        this.worker = routed.worker;
+        this.key = key;
         this.options = options;
-        worker.addEventListener('message', (event) => this.receive(event.data));
-        worker.addEventListener('error', () => this.crash('the subtitle worker failed'));
-        worker.addEventListener('messageerror', () => this.crash('the subtitle worker sent bad data'));
+        routed.route.message = (data) => this.receive(data);
+        routed.route.failed = (reason) => this.crash(reason);
     }
     /** Starts the worker and resolves when it is ready. Rejects when it cannot start. */
     static async start(options) {
-        const worker = options.createWorker?.() ?? WorkerClient.defaultWorker();
-        const client = new WorkerClient(worker, options);
+        const make = options.createWorker ?? WorkerClient.defaultWorker;
+        const routed = takeParkedWorker(make) ?? routeWorker(make());
+        const worker = routed.worker;
+        const client = new WorkerClient(routed, make, options);
         const canvas = options.createCanvas();
         const bootstrap = options.createBootstrapCanvas?.();
         const ready = new Promise((resolve, reject) => {
@@ -250,14 +258,17 @@ export class WorkerClient {
         await this.request((ref) => ({ type: 'settings', ref, update }));
     }
     /**
-     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
-     * after its 'destroyed' reply or after 500 ms.
+     * Stops the worker. Open requests reject with `aborted`. The worker releases its device and
+     * resets, and is then parked for the next client. Resolves once it is parked: after its 'destroyed'
+     * reply, or after 500 ms, when it is parked as not ready. It is terminated when `keep` is false, or
+     * when two workers are parked and none is ready.
      */
-    destroy() {
+    destroy(keep = true) {
         if (this.stopped)
             return this.stopped;
         if (this.closed)
             return Promise.resolve();
+        this.keep = keep;
         this.stopped = new Promise((resolve) => {
             this.markStopped = resolve;
         });
@@ -282,7 +293,7 @@ export class WorkerClient {
     receive(message) {
         if (this.closed) {
             if (message.type === 'destroyed')
-                this.terminateWorker();
+                this.finishStop(true);
             return;
         }
         switch (message.type) {
@@ -372,17 +383,22 @@ export class WorkerClient {
         this.close(error);
         this.options.onCrash?.(error);
     }
-    terminateWorker() {
+    // `reset`: the worker answered `destroyed`, so it can take a new `init`. Without it the worker is
+    // parked all the same and given out once it answers, as ending it can end the page on WebKit.
+    finishStop(reset) {
+        if (!this.markStopped)
+            return;
         clearTimeout(this.stopTimer);
-        this.worker.terminate();
-        this.markStopped?.();
+        if (!(this.keep && parkWorker(this.key, this.routed, reset)))
+            this.worker.terminate();
+        this.markStopped();
         this.markStopped = undefined;
     }
     // `release` keeps the worker running until it reports its device released, or the timeout ends
     close(reason, release = false) {
         this.closed = true;
         if (release)
-            this.stopTimer = setTimeout(() => this.terminateWorker(), WorkerClient.destroyTimeoutMs);
+            this.stopTimer = setTimeout(() => this.finishStop(false), WorkerClient.destroyTimeoutMs);
         else
             this.worker.terminate();
         for (const fontWorker of this.fontWorkers.splice(0))

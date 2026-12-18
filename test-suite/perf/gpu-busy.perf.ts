@@ -3,7 +3,7 @@
 // frame the video did not need to lose when the GPU was in fact idle, so the busy count and the
 // share of frames drawn are the numbers to read. Writes test-suite/results/perf/gpu-busy-<browser>.json.
 // Run: pnpm exec vitest run --project perf test-suite/perf/gpu-busy.perf.ts
-import { SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import { endParkedWorkers, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { it } from 'vitest';
 import { commands, server } from 'vitest/browser';
 
@@ -41,6 +41,7 @@ it('frames skipped as busy per backend', async () => {
     })),
   );
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts) {
     const text = await commands.readFile(`test-suite/${path}`);

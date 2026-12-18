@@ -5,7 +5,7 @@
 // Run: pnpm exec vitest run --project perf test-suite/perf/first-frame.perf.ts
 // VITE_PERF_SCRIPT=beastars keeps the scripts whose path has that text. VITE_PERF_WASM=1 adds the kernels.
 // VITE_PERF_WARMUP=0 turns the engine's warm-up off.
-import { SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import { endParkedWorkers, SubtitleEngine, type WorkerLike } from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
 import JASSUB from 'jassub';
 import { inject, it } from 'vitest';
@@ -238,6 +238,7 @@ it('time to the first frame, AkemiSub and JASSUB', async () => {
     import.meta as { env?: { VITE_PERF_SCRIPT?: string } }
   ).env?.VITE_PERF_SCRIPT?.toLowerCase();
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts.filter((p) => !only || p.toLowerCase().includes(only))) {
     const text =

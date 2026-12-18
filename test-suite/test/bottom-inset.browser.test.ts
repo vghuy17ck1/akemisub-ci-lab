@@ -87,7 +87,7 @@ describe('ASS with a bottom inset', () => {
       placed: await rowsAt(plain.engine, plain.video, 1.75),
       top: await rowsAt(plain.engine, plain.video, 2.75),
     };
-    cleanup();
+    await cleanup();
 
     const { engine, video } = await setup({ bottomInset: INSET });
     await engine.select(await engine.load({ text: SCRIPT }));
@@ -145,7 +145,7 @@ describe('captions with a bottom inset', () => {
     await plain.engine.select(await plain.engine.load({ text: VTT, type: 'vtt' }));
     const auto = await cueAt(plain.container, plain.video, 1.5);
     const placed = await cueAt(plain.container, plain.video, 3.5);
-    cleanup();
+    await cleanup();
 
     const { container, video, engine } = await setup({ bottomInset: INSET });
     await engine.select(await engine.load({ text: VTT, type: 'vtt' }));

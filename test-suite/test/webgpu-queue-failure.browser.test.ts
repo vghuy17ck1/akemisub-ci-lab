@@ -1,8 +1,13 @@
 // A WebGPU queue that reports a failed submission gives the tier up: `auto` moves to WebGL2 and a
 // named WebGPU reports an error. The worker here is made to fail every wait on the queue after the
 // first, which the device makes while it starts.
-import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import {
+  type EngineOptions,
+  endParkedWorkers,
+  SubtitleEngine,
+  type WorkerLike,
+} from '@akemisub/core';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readShown } from '../src/browser-engine.ts';
 import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource } from '../src/video-fixture.ts';
@@ -93,6 +98,8 @@ async function show(backend: NonNullable<EngineOptions['backend']>) {
   await engine.select(await engine.load({ text: SCRIPT }));
   return { engine, errors, canvases: () => [...container.querySelectorAll('canvas')] };
 }
+
+beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();

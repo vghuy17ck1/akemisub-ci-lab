@@ -1,6 +1,7 @@
 // Shared by the video host tests: a real <video> in a positioned container, an engine on it, and
 // the scripts they play. Call `cleanup` after each test.
-import { SubtitleEngine, type VideoHost } from '@akemisub/core';
+import { SubtitleEngine, type VideoHost, type WorkerLike } from '@akemisub/core';
+import { isParkedWorker } from '@akemisub/core/internal';
 import { afterFrames, primeCanvases, readCanvas, WorkerTracker } from '../src/browser-engine.ts';
 
 export const supported = 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
@@ -63,12 +64,21 @@ export function releaseVideo(video: HTMLVideoElement): void {
   video.load();
 }
 
-export function cleanup(): void {
-  for (const fn of cleanups.splice(0)) fn();
-  for (const e of engines.splice(0)) e.destroy();
-  for (const h of hosts.splice(0)) h.destroy();
-  for (const w of tracker.all.splice(0)) w.terminate();
-  for (const el of elements.splice(0)) {
+// Engines end the way an app ends them: their workers park. Only a worker no engine parked or is
+// still ending is ended here, one made by hand or left by an engine that failed.
+export async function cleanup(): Promise<void> {
+  const fns = cleanups.splice(0);
+  const ending = engines.splice(0);
+  const ownHosts = hosts.splice(0);
+  const made = tracker.all.splice(0);
+  const ownElements = elements.splice(0);
+  for (const fn of fns) fn();
+  await Promise.all(ending.map((e) => e.destroy()));
+  for (const h of ownHosts) h.destroy();
+  for (const w of made) {
+    if (!isParkedWorker(w as unknown as WorkerLike) && !tracker.destroying.delete(w)) w.terminate();
+  }
+  for (const el of ownElements) {
     for (const video of el.querySelectorAll('video')) releaseVideo(video);
     el.remove();
   }

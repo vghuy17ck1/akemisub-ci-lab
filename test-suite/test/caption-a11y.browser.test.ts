@@ -9,9 +9,9 @@ import { cleanup, hosts, makeContainer, makeVideo } from '../src/video-fixture.t
 
 const renderers: CaptionRenderer[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   for (const renderer of renderers.splice(0)) renderer.destroy();
-  cleanup();
+  await cleanup();
 });
 
 const LIVE_ROLES = ['alert', 'alertdialog', 'log', 'status', 'timer', 'marquee'];

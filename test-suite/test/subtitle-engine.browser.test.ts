@@ -3,12 +3,13 @@
 import {
   type EngineEventMap,
   type EngineOptions,
+  endParkedWorkers,
   type FrameDone,
   SubtitleEngine,
   type SubtitleTrack,
   type WorkerLike,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { webgpuBroken } from '../src/gpu-features.ts';
 
 const SCRIPT = `[Script Info]
@@ -96,6 +97,8 @@ function lit(container: HTMLElement): number {
   for (let i = 3; i < data.length; i += 4) if (data[i] !== 0) n++;
   return n;
 }
+
+beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
@@ -404,8 +407,17 @@ describe.runIf(supported)('subtitle engine', () => {
       terminated = true;
       terminate();
     };
-    engine.destroy();
-    await expect.poll(() => terminated, { timeout: 10_000 }).toBe(true);
+    await engine.destroy();
+    // the client of the new worker ends when it is up, and parks the worker
+    await expect
+      .poll(
+        () => {
+          endParkedWorkers();
+          return terminated;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
   });
 

@@ -3,12 +3,13 @@
 
 import {
   type EngineOptions,
+  endParkedWorkers,
   type KernelSource,
   SubtitleEngine,
   type WorkerLike,
 } from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const HEADER = `[Script Info]
 ScriptType: v4.00+
@@ -109,6 +110,8 @@ function lit(container: HTMLElement): number {
   for (let i = 3; i < data.length; i += 4) if (data[i] !== 0) n++;
   return n;
 }
+
+beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();

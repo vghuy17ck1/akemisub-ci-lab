@@ -198,10 +198,7 @@ describe.runIf(supported)('hiding native cues', () => {
     document.dispatchEvent(new Event('fullscreenchange'));
     await settleFrames();
     const again = await pixels(container);
+    expect(differing(bare, again), 'hidden again').toBeLessThan(40);
     source.destroy();
-    await settleFrames();
-    // Chromium can paint the first frames in another shade, so compare with a late frame
-    const bareLate = await pixels(container);
-    expect(differing(bareLate, again), 'hidden again').toBeLessThan(40);
   });
 });

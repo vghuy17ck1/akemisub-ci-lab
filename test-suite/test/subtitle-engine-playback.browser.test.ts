@@ -2,6 +2,7 @@
 // graded against the CPU reference, destroy leaving nothing behind, and the M07 catalog gate.
 import {
   collectFontUses,
+  endParkedWorkers,
   type FontEvent,
   FontManager,
   parseAss,
@@ -10,7 +11,7 @@ import {
   tokenizeAssTrack,
   UrlFontCatalog,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
   ReferenceRenderer,
@@ -51,6 +52,8 @@ async function lato(): Promise<Uint8Array> {
   latoBytes ??= new Uint8Array(await (await fetch(LATO_URL)).arrayBuffer());
   return latoBytes;
 }
+
+beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
@@ -385,7 +388,6 @@ describe.runIf(supported)('destroy', () => {
   it('leaves no worker, canvas, listener or observer after 50 create and destroy cycles', async () => {
     const font = await lato();
     const createdBefore = tracker.created;
-    const terminatedBefore = tracker.terminated;
     const container = makeContainer(VIDEO_WIDTH, VIDEO_HEIGHT);
     const video = document.createElement('video');
     container.append(video);
@@ -414,23 +416,27 @@ describe.runIf(supported)('destroy', () => {
         super.disconnect();
       }
     };
+    // the cycles at which the engine had to make a new worker
+    const made: number[] = [];
     try {
       for (let i = 0; i < 50; i++) {
+        const before = tracker.created;
         const engine = await SubtitleEngine.create({
           video,
           container,
           createWorker: tracker.create,
           defaultFamily: 'Lato',
         });
+        if (tracker.created > before) made.push(i);
         await engine.setFonts({ fonts: [{ name: 'Lato', data: font }] });
         await engine.select(await engine.load({ text: SCRIPT }));
-        engine.destroy();
+        await engine.destroy();
       }
     } finally {
       globalThis.ResizeObserver = OriginalObserver;
     }
-    expect(tracker.created - createdBefore).toBe(50);
-    expect(tracker.terminated - terminatedBefore).toBe(50);
+    // every engine takes the worker of the one before
+    expect(tracker.created - createdBefore, `new workers at cycles ${made}`).toBe(1);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
     expect(active.size).toBe(0);
     expect(

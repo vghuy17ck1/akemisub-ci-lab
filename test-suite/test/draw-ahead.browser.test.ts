@@ -1,7 +1,13 @@
 // A playing 23.976 fps video: the driver guesses each next frame time from the frame callbacks,
 // and the picture the engine stops on is the one for the paused time.
-import { FontManager, FrameDriver, NO_NEXT_MS, SubtitleEngine } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import {
+  endParkedWorkers,
+  FontManager,
+  FrameDriver,
+  NO_NEXT_MS,
+  SubtitleEngine,
+} from '@akemisub/core';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
   primeCanvases,
@@ -41,6 +47,8 @@ ${Array.from({ length: 13 }, (_, i) => {
 const tracker = new WorkerTracker();
 const engines: SubtitleEngine[] = [];
 const elements: HTMLElement[] = [];
+
+beforeEach(endParkedWorkers);
 
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();

@@ -11,7 +11,12 @@
 // VITE_PERF_BACKENDS=webgl2 keeps the listed backends.
 // VITE_PERF_IDLE_MS=150 waits that long between setting the fonts and loading the track, like an
 // app that fetches its script first. VITE_PERF_WARMUP=0 turns the engine's warm-up off.
-import { type RasterWorkerHandle, SubtitleEngine, type WorkerLike } from '@akemisub/core';
+import {
+  endParkedWorkers,
+  type RasterWorkerHandle,
+  SubtitleEngine,
+  type WorkerLike,
+} from '@akemisub/core';
 import { wasmAssBytes } from '@akemisub/wasm-ass';
 import JASSUB from 'jassub';
 import { it } from 'vitest';
@@ -315,6 +320,7 @@ it('frames lost in playback, AkemiSub and JASSUB', async () => {
     import.meta as { env?: { VITE_PERF_SCRIPT?: string } }
   ).env?.VITE_PERF_SCRIPT?.toLowerCase();
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, { jassub?: unknown } & Record<string, unknown>> = {};
   for (const path of scripts.filter((p) => !only || p.toLowerCase().includes(only))) {
     const text =
