@@ -467,7 +467,7 @@ describe('<akemisub-overlay>', () => {
     expect((await missing).code).toBe('track-load-failed');
   });
 
-  it('says when the worker has ended after the element is removed', async () => {
+  it('says when the worker was terminated after the element is removed', async () => {
     const { overlay } = await wrapping((el) => {
       el.setAttribute('src', blobUrl(SYNC_SCRIPT));
       el.setAttribute('type', 'ass');

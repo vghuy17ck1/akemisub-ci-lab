@@ -36,6 +36,8 @@ afterEach(async () => {
   // the page when a stream is detached under a live worker and a new stream starts
   for (const player of mounted) player.overlay.remove();
   for (const player of mounted) await player.overlay.stopped;
+  // WebKit ends a worker's canvas after terminate returns, and can end the page if a stream detaches meanwhile
+  await new Promise((resolve) => setTimeout(resolve, 1000));
   for (const player of mounted) player.stop();
   for (const host of hosts.splice(0)) host.remove();
   // the video gives its decoder back

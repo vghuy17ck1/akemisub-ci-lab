@@ -249,7 +249,10 @@ export class WorkerClient {
     async updateSettings(update) {
         await this.request((ref) => ({ type: 'settings', ref, update }));
     }
-    /** Stops the worker. Open requests reject with `aborted`. Resolves once the worker has ended. */
+    /**
+     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
+     * after its 'destroyed' reply or after 500 ms.
+     */
     destroy() {
         if (this.stopped)
             return this.stopped;

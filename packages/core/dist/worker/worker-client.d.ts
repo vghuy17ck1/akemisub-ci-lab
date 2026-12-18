@@ -114,7 +114,10 @@ export declare class WorkerClient {
     setShaper(module: string | null, options?: object | undefined): Promise<void>;
     /** Changes settings. Rejects with `invalid-argument` for a bad value and changes nothing. */
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
-    /** Stops the worker. Open requests reject with `aborted`. Resolves once the worker has ended. */
+    /**
+     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
+     * after its 'destroyed' reply or after 500 ms.
+     */
     destroy(): Promise<void>;
     private request;
     private send;

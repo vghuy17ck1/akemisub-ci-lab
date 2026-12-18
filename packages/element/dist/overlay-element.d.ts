@@ -74,9 +74,8 @@ export declare class AkemiSubOverlay extends Base {
     /** The engine while it runs, for calls the element has no property for. */
     get subtitleEngine(): SubtitleEngine | null;
     /**
-     * Resolves once the engine that this element stopped last has ended its worker, and right away
-     * when there is none. Wait for it after removing the element and before removing a player whose
-     * stream is still attached.
+     * Resolves once the engine that this element stopped last has told its worker to end, and right
+     * away when there is none. The browser may release the worker's canvas and GPU context later.
      */
     get stopped(): Promise<void>;
     /** The video the element covers, or null. */

@@ -410,7 +410,8 @@ export class SubtitleEngine {
     }
     /**
      * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
-     * resolves when the worker has ended, which is after it released its device or after 500 ms.
+     * resolves when the worker was told to end: after its 'destroyed' reply, or after 500 ms. The
+     * browser may release the worker's canvas and GPU context later.
      */
     destroy() {
         if (this.stopping)

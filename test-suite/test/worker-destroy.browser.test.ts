@@ -111,7 +111,7 @@ describe.runIf(supported)('a worker that is told to destroy', () => {
     expect(reports.filter((r) => r.startsWith('unhandled'))).toEqual([]);
   });
 
-  it('resolves destroy() only after the worker has ended', async () => {
+  it('resolves destroy() only after the worker was terminated', async () => {
     const container = document.createElement('div');
     container.style.cssText = 'position:relative;width:320px;height:180px';
     const video = document.createElement('video');
