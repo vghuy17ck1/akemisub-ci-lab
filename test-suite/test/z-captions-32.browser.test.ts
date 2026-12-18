@@ -1,6 +1,7 @@
 // M17 step 6: SRT and WebVTT tracks through the engine, shown by the caption renderer.
 import { SubtitleEngine, VideoHost } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 import {
   cleanup,
   engines,
@@ -96,21 +97,61 @@ describe.runIf(supported)('SRT and WebVTT tracks in the engine', () => {
   });
 
   it('sends the look of the viewer to the captions', async () => {
-    const { container, video, engine } = await setup();
-    engine.setUserStyle({ color: 'rgb(0, 0, 255)' });
-    await engine.select(await engine.load({ text: VTT }));
-    await seekTo(video, 0.75);
-    await expect.poll(() => textOf(container)).toBe('One');
-    const cue = () =>
-      overlay(container)?.shadowRoot?.querySelector('[data-part="cue"]') as HTMLElement;
-    // set before the track was selected
-    expect(getComputedStyle(cue()).color).toBe('rgb(0, 0, 255)');
-    engine.setUserStyle({ color: 'rgb(255, 0, 0)', fontScale: 2 });
-    expect(getComputedStyle(cue()).color).toBe('rgb(255, 0, 0)');
-    await engine.setOptions({ userStyle: { color: 'rgb(0, 128, 0)' } });
-    expect(getComputedStyle(cue()).color).toBe('rgb(0, 128, 0)');
-    expect(() => engine.setUserStyle({ opacity: 3 })).toThrow(/opacity/);
-    expect(getComputedStyle(cue()).color).toBe('rgb(0, 128, 0)');
+    const from = performance.now();
+    const lines: string[] = [];
+    const note = (text: string) => lines.push(`${Math.round(performance.now() - from)} ms  ${text}`);
+    const save = () => commands.writeFile('test-suite/results/z-captions-32.txt', `${lines.join('\n')}\n`);
+    let video: HTMLVideoElement | undefined;
+    let engine: SubtitleEngine | undefined;
+    const state = () =>
+      video
+        ? `readyState=${video.readyState} network=${video.networkState} time=${video.currentTime} seeking=${video.seeking} paused=${video.paused} error=${video.error?.code ?? 'none'} buffered=${video.buffered.length ? video.buffered.end(0) : '-'} seekable=${video.seekable.length ? video.seekable.end(0) : '-'}`
+        : 'no video';
+    const watchdog = setTimeout(() => {
+      note(`STILL RUNNING: ${state()} engine=${engine ? 'made' : 'none'}`);
+      void save();
+    }, 10_000);
+    try {
+      const container = makeContainer(640, 360);
+      video = makeVideo(container, 'inset:0;width:100%;height:100%');
+      for (const type of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'seeking', 'seeked', 'waiting', 'stalled', 'suspend', 'error', 'emptied', 'abort']) {
+        video.addEventListener(type, () => note(`video ${type} ${state()}`));
+      }
+      note('loadSource');
+      await loadSource(video);
+      note('create');
+      engine = await SubtitleEngine.create({ video, container, backend: 'canvas2d' });
+      engines.push(engine);
+      note('setUserStyle');
+      engine.setUserStyle({ color: 'rgb(0, 0, 255)' });
+      note('load');
+      const track = await engine.load({ text: VTT });
+      note('select');
+      await engine.select(track);
+      note(`seek ${state()}`);
+      await seekTo(video, 0.75);
+      note(`poll ${state()}`);
+      await expect.poll(() => textOf(container)).toBe('One');
+      const cue = () =>
+        overlay(container)?.shadowRoot?.querySelector('[data-part="cue"]') as HTMLElement;
+      note('style 1');
+      expect(getComputedStyle(cue()).color).toBe('rgb(0, 0, 255)');
+      engine.setUserStyle({ color: 'rgb(255, 0, 0)', fontScale: 2 });
+      expect(getComputedStyle(cue()).color).toBe('rgb(255, 0, 0)');
+      note('setOptions');
+      await engine.setOptions({ userStyle: { color: 'rgb(0, 128, 0)' } });
+      note('style 2');
+      expect(getComputedStyle(cue()).color).toBe('rgb(0, 128, 0)');
+      expect(() => engine?.setUserStyle({ opacity: 3 })).toThrow(/opacity/);
+      expect(getComputedStyle(cue()).color).toBe('rgb(0, 128, 0)');
+      note('done');
+    } catch (error) {
+      note(`failed: ${String(error)}`);
+      throw error;
+    } finally {
+      clearTimeout(watchdog);
+      await save();
+    }
   });
 
   it('reports parse problems as error events and still shows the good cues', async () => {

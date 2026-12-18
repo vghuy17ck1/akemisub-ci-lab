@@ -129,10 +129,15 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
   return new Promise<void>((resolve, reject) => {
     const fail = (why: string) => reject(new Error(`the test video ${why}: ${videoState(video)}`));
     const timer = setTimeout(() => fail('did not load in 20 s'), 20_000);
+    // a load can stall on Mac WebKit and Safari with no data, and a second try goes through
+    const retry = setTimeout(() => {
+      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) video.load();
+    }, 5_000);
     video.addEventListener(
       'loadeddata',
       () => {
         clearTimeout(timer);
+        clearTimeout(retry);
         resolve();
       },
       { once: true },
@@ -141,6 +146,7 @@ export function loadSource(video: HTMLVideoElement, url = VIDEO_URL): Promise<vo
       'error',
       () => {
         clearTimeout(timer);
+        clearTimeout(retry);
         fail('did not load');
       },
       { once: true },
