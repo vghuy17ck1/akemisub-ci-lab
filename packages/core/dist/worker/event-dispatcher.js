@@ -52,6 +52,8 @@ export class EventDispatcher {
     static EARLY = 2;
     // helpers load after `RUN` frames this far over the budget, within `WINDOW_MS` of media time
     static HEAVY = 1.5;
+    // idle loading waits for a frame that took longer than this
+    static OBSERVE_MS = 12;
     static RUN = 8;
     static WINDOW_MS = 10_000;
     // media time that moves further than this between two frames is a seek
@@ -109,7 +111,7 @@ export class EventDispatcher {
     /** The bytes of event text the arena holds. Read when it is made. */
     arenaBytes = SharedEventArena.DEFAULT_BYTES;
     tinyEventMs = 0.02;
-    /** Loads and warms helpers when idle for a track that may have heavy frames. Tests of other rules turn it off. */
+    /** Loads and warms helpers when idle for a track that may have heavy frames, once a frame was slow. Tests of other rules turn it off. */
     idleLoad = true;
     /** The time one idle step of the cost pass works. */
     costSliceMs = 3;
@@ -201,6 +203,8 @@ export class EventDispatcher {
     seekFrame = false;
     // this track had a run of heavy frames, so it gets helpers
     wanted = false;
+    // a frame of this track took longer than `OBSERVE_MS`
+    observed = false;
     // media times of the last heavy frames that could be split
     heavy = new Float64Array(EventDispatcher.RUN);
     heavyCount = 0;
@@ -263,6 +267,7 @@ export class EventDispatcher {
             this.shares = new EventShares(renderer.track, renderer.config().height);
             this.gate.reset();
             this.wanted = false;
+            this.observed = false;
             this.forgetHeavy();
             this.quietSince = timeMs;
             this.aloneScale = 1;
@@ -419,6 +424,8 @@ export class EventDispatcher {
     }
     /** @frameLoop */
     noteHeavy(workMs) {
+        if (workMs > EventDispatcher.OBSERVE_MS && !this.sharedEvents)
+            this.observed = true;
         if (workMs <= this.gate.budgetMs * EventDispatcher.HEAVY)
             return false;
         this.quietSince = this.timeMs;
@@ -478,6 +485,7 @@ export class EventDispatcher {
         this.replies.length = 0;
         this.current?.forgetKeptImages();
         this.wanted = false;
+        this.observed = false;
         this.forgetHeavy();
         this.gate.reset();
         this.counts.unloads++;
@@ -762,13 +770,18 @@ export class EventDispatcher {
     // a track with frames that may need helpers keeps them through quiet periods
     keepsHelpers(renderer) {
         const { pass } = this;
-        return this.idleLoad && pass !== null && pass.renderer === renderer && pass.done && !pass.light;
+        return (this.idleLoad &&
+            this.observed &&
+            pass !== null &&
+            pass.renderer === renderer &&
+            pass.done &&
+            !pass.light);
     }
     /**
      * Work for when the worker has nothing to draw: predicts the cost of the track's frames in steps
-     * of `costSliceMs`, then, if some frame may be heavy, loads the helpers and warms each with the
-     * costliest frame it predicted. True while a call right away has more to do. Isolated pages have
-     * their helpers from the start, so they do none of it.
+     * of `costSliceMs`, then, if some frame may be heavy and one has taken over `OBSERVE_MS`, loads
+     * the helpers and warms each with the costliest frame predicted. True while a call right away has
+     * more to do. Isolated pages have their helpers from the start, so they do none of it.
      */
     idleStep(renderer, tileOrder) {
         if (this.sharedEvents)
@@ -780,7 +793,7 @@ export class EventDispatcher {
         }
         if (!pass.step(this.costSliceMs, EventDispatcher.WARM_CAP_MS))
             return true;
-        if (pass.light || !this.idleLoad || this.current !== renderer)
+        if (pass.light || !this.idleLoad || !this.observed || this.current !== renderer)
             return false;
         if (!this.wanted) {
             this.wanted = true;

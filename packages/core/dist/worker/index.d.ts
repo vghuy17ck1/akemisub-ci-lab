@@ -14,3 +14,4 @@ export * from './shared-events.js';
 export * from './subtitle-limits.js';
 export * from './subtitle-worker.js';
 export * from './worker-client.js';
+export { endIdleWorkers } from './worker-end.js';

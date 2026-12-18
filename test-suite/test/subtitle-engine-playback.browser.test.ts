@@ -2,6 +2,7 @@
 // graded against the CPU reference, destroy leaving nothing behind, and the M07 catalog gate.
 import {
   collectFontUses,
+  endIdleWorkers,
   type FontEvent,
   FontManager,
   parseAss,
@@ -9,6 +10,7 @@ import {
   SubtitleEngine,
   tokenizeAssTrack,
   UrlFontCatalog,
+  type WorkerLike,
 } from '@akemisub/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -385,7 +387,17 @@ describe.runIf(supported)('destroy', () => {
   it('leaves no worker, canvas, listener or observer after 50 create and destroy cycles', async () => {
     const font = await lato();
     const createdBefore = tracker.created;
-    const terminatedBefore = tracker.terminated;
+    // by worker, as an earlier test can end one of its workers a second time during this one
+    const ended = new Set<WorkerLike>();
+    const createWorker = (): WorkerLike => {
+      const worker = tracker.create();
+      const terminate = worker.terminate.bind(worker);
+      worker.terminate = () => {
+        ended.add(worker);
+        terminate();
+      };
+      return worker;
+    };
     const container = makeContainer(VIDEO_WIDTH, VIDEO_HEIGHT);
     const video = document.createElement('video');
     container.append(video);
@@ -419,18 +431,19 @@ describe.runIf(supported)('destroy', () => {
         const engine = await SubtitleEngine.create({
           video,
           container,
-          createWorker: tracker.create,
+          createWorker,
           defaultFamily: 'Lato',
         });
         await engine.setFonts({ fonts: [{ name: 'Lato', data: font }] });
         await engine.select(await engine.load({ text: SCRIPT }));
-        engine.destroy();
+        await engine.destroy();
       }
+      endIdleWorkers();
     } finally {
       globalThis.ResizeObserver = OriginalObserver;
     }
     expect(tracker.created - createdBefore).toBe(50);
-    expect(tracker.terminated - terminatedBefore).toBe(50);
+    expect(ended.size).toBe(50);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
     expect(active.size).toBe(0);
     expect(

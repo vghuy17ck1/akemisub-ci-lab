@@ -3,6 +3,7 @@
 import {
   type EngineEventMap,
   type EngineOptions,
+  endIdleWorkers,
   type FrameDone,
   SubtitleEngine,
   type SubtitleTrack,
@@ -404,8 +405,17 @@ describe.runIf(supported)('subtitle engine', () => {
       terminated = true;
       terminate();
     };
-    engine.destroy();
-    await expect.poll(() => terminated, { timeout: 10_000 }).toBe(true);
+    await engine.destroy();
+    // the client of the new worker ends when it is up, and the worker ends later
+    await expect
+      .poll(
+        () => {
+          endIdleWorkers();
+          return terminated;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
   });
 

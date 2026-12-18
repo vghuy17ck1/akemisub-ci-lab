@@ -63,11 +63,14 @@ export function releaseVideo(video: HTMLVideoElement): void {
   video.load();
 }
 
+// A worker whose engine told it to destroy is left to end as it does in an app.
 export function cleanup(): void {
   for (const fn of cleanups.splice(0)) fn();
   for (const e of engines.splice(0)) e.destroy();
   for (const h of hosts.splice(0)) h.destroy();
-  for (const w of tracker.all.splice(0)) w.terminate();
+  for (const w of tracker.all.splice(0)) {
+    if (!tracker.destroying.delete(w)) w.terminate();
+  }
   for (const el of elements.splice(0)) {
     for (const video of el.querySelectorAll('video')) releaseVideo(video);
     el.remove();

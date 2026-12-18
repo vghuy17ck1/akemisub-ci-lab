@@ -1,6 +1,6 @@
 // M19 gate 2: the plain HTML, React, Vue and Svelte examples in test-suite/examples, each mounted in
 // a page and shown to draw captions over its video and to clean up when it is removed.
-import type { EngineFontSource, WorkerLike } from '@akemisub/core';
+import { type EngineFontSource, endIdleWorkers, type WorkerLike } from '@akemisub/core';
 import type { AkemiSubOverlay } from '@akemisub/element';
 import '@akemisub/element/define';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -24,6 +24,8 @@ import {
 const VTT = 'WEBVTT\n\n00:01.000 --> 00:02.000\nHello there\n';
 
 // The tests that play the video are skipped in WebKit when it never loads there. Other browsers fail.
+beforeEach(endIdleWorkers);
+
 beforeEach(async (context) => {
   live = 0;
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
@@ -35,7 +37,7 @@ let stop: () => void = () => {};
 // workers started and not yet stopped, in the current test
 let live = 0;
 
-afterEach(() => {
+afterEach(async () => {
   stop();
   stop = () => {};
   for (const stop of stops.splice(0)) stop();
@@ -89,7 +91,13 @@ async function showsCaptions(overlay: AkemiSubOverlay): Promise<void> {
 
 async function removed(overlay: AkemiSubOverlay): Promise<void> {
   await expect.poll(() => overlay.subtitleEngine).toBeNull();
-  await expect.poll(() => live).toBe(0);
+  await overlay.stopped;
+}
+
+// the workers of the engines end later, so they are ended here
+function workersEnded(): void {
+  endIdleWorkers();
+  expect(live).toBe(0);
 }
 
 describe('framework examples', () => {
@@ -122,6 +130,7 @@ describe('framework examples', () => {
     container.replaceChildren();
     await removed(wrapping);
     await removed(separate);
+    workersEnded();
   });
 
   const frameworks = [
@@ -150,6 +159,7 @@ describe('framework examples', () => {
       stop = () => {};
       expect(container.querySelector('akemisub-overlay')).toBeNull();
       await removed(overlay);
+      workersEnded();
     },
   );
 });

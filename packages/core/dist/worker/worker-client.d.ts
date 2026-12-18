@@ -66,6 +66,8 @@ export declare class WorkerClient {
     private nextSeq;
     private nextTrack;
     private closed;
+    private endLater;
+    private video;
     private static readonly destroyTimeoutMs;
     private stopTimer;
     private stopped;
@@ -115,10 +117,11 @@ export declare class WorkerClient {
     /** Changes settings. Rejects with `invalid-argument` for a bad value and changes nothing. */
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
     /**
-     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker was terminated,
-     * after its 'destroyed' reply or after 500 ms.
+     * Stops the worker. Open requests reject with `aborted`. Resolves when the worker released its
+     * device, or after 500 ms. A worker that answered is terminated later: 1 s after `video` or the video of
+     * a live engine has new data, else after 30 s. With `endLater` false it is terminated at once.
      */
-    destroy(): Promise<void>;
+    destroy(endLater?: boolean, video?: EventTarget): Promise<void>;
     private request;
     private send;
     private receive;
@@ -127,6 +130,6 @@ export declare class WorkerClient {
     private settle;
     private fail;
     private crash;
-    private terminateWorker;
+    private finishStop;
     private close;
 }

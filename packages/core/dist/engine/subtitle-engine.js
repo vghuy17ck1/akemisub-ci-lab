@@ -14,6 +14,7 @@ import { backendCandidates } from '../render/backend-probe.js';
 import { BackendType } from '../render/frame-payload.js';
 import { checkBoolean, checkLanguage } from '../render/renderer-settings.js';
 import { toError, WorkerClient } from '../worker/worker-client.js';
+import { streamHasData } from '../worker/worker-end.js';
 import { autoRasterWorkers, cacheLimitsForDevice } from './engine-limits.js';
 import { absoluteUrl, checkEngineSettings, checkNativeFallback, checkRasterWorkers, checkWasmKernels, URL_LIKE, workerKernels, workerUpdate, } from './engine-options.js';
 import { pickSettings } from './option-diff.js';
@@ -163,6 +164,12 @@ export class SubtitleEngine {
         }
         engine.startFallback();
         engine.hostListeners.push(host.on('rect', () => engine.resized()), host.on('storage', () => engine.storageChanged()), host.on('color', () => engine.hostColorChanged()), host.onFrame((ms, nextMs) => engine.onTime(ms, nextMs)));
+        const loaded = () => streamHasData();
+        host.video.addEventListener('loadeddata', loaded);
+        engine.hostListeners.push(() => host.video.removeEventListener('loadeddata', loaded));
+        // the video may have got its data while the worker started
+        if (host.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+            streamHasData();
         // the host may have measured again while the worker started
         engine.resized();
         host.requestFrame();
@@ -410,8 +417,8 @@ export class SubtitleEngine {
     }
     /**
      * Stops the worker, removes the canvas and frees everything. Safe to call twice. The promise
-     * resolves when the worker was told to end: after its 'destroyed' reply, or after 500 ms. The
-     * browser may release the worker's canvas and GPU context later.
+     * resolves when the worker released its device, or after 500 ms. The worker itself ends later:
+     * 1 s after a video of an engine has new data, else after 30 s.
      */
     destroy() {
         if (this.stopping)
@@ -429,7 +436,7 @@ export class SubtitleEngine {
         this.fallbackToken++;
         this.fallback?.destroy();
         this.fallback = null;
-        this.stopping = this.client?.destroy() ?? Promise.resolve();
+        this.stopping = this.client?.destroy(true, this.host.video) ?? Promise.resolve();
         this.removeCanvases();
         this.tracks.clear();
         this.emitter.clear();
@@ -596,7 +603,7 @@ export class SubtitleEngine {
         }
         if (this.destroyed) {
             // destroy() ran while the worker started, and it has not seen this client
-            this.stopping = this.client.destroy();
+            this.stopping = this.client.destroy(true, this.host.video);
             this.removeCanvases();
             return;
         }
@@ -892,7 +899,7 @@ export class SubtitleEngine {
         // `this.backend` is still unknown when WebGPU is lost before the worker reported its tier
         if (!this.lostBackends.includes(backend))
             this.lostBackends.push(backend);
-        void this.client.destroy();
+        void this.client.destroy(false);
         void this.recover(new AkemiSubError('worker-failed', reason));
     }
     // The worker died: report it, then start a new one and put everything back.
@@ -1192,7 +1199,7 @@ export class SubtitleEngine {
         this.failed = true;
         for (const stop of this.hostListeners.splice(0))
             stop();
-        void this.client?.destroy();
+        void this.client?.destroy(false);
     }
 }
 /** Starts an engine. See `SubtitleEngine.create`. */

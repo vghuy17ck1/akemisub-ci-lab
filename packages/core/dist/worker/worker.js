@@ -107,7 +107,7 @@ async function start(message) {
         post({ type: 'error', error: errorData(error) });
     }
 }
-// Releases the device and closes the worker. The page terminates a worker that does not get here.
+// Releases the device. The worker stays alive, the page terminates it later.
 function finishDestroy() {
     if (stopped)
         return;
@@ -116,10 +116,11 @@ function finishDestroy() {
     handover?.stop();
     device?.destroy();
     post({ type: 'destroyed' });
-    globalThis.close();
 }
 scope.addEventListener('message', (event) => {
     const message = event.data;
+    if (stopped)
+        return;
     if (message.type === 'init') {
         if (worker || starting)
             post({
