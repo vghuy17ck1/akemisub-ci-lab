@@ -68,6 +68,8 @@ export declare class WorkerClient {
     private closed;
     private static readonly destroyTimeoutMs;
     private stopTimer;
+    private stopped;
+    private markStopped;
     private readonly rasterWorkers;
     private readonly fontWorkers;
     private static readonly maxFontWorkers;
@@ -112,8 +114,8 @@ export declare class WorkerClient {
     setShaper(module: string | null, options?: object | undefined): Promise<void>;
     /** Changes settings. Rejects with `invalid-argument` for a bad value and changes nothing. */
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
-    /** Stops the worker. Open requests reject with `aborted`. */
-    destroy(): void;
+    /** Stops the worker. Open requests reject with `aborted`. Resolves once the worker has ended. */
+    destroy(): Promise<void>;
     private request;
     private send;
     private receive;

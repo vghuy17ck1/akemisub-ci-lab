@@ -16,6 +16,7 @@ export class AkemiSubOverlay extends Base {
     changed = new Set(['connect']);
     scheduled = false;
     queue = Promise.resolve();
+    stopping = Promise.resolve();
     engine = null;
     engineVideo = null;
     loaded = null;
@@ -205,6 +206,14 @@ export class AkemiSubOverlay extends Base {
     get subtitleEngine() {
         return this.engine;
     }
+    /**
+     * Resolves once the engine that this element stopped last has ended its worker, and right away
+     * when there is none. Wait for it after removing the element and before removing a player whose
+     * stream is still attached.
+     */
+    get stopped() {
+        return this.queue.then(() => this.stopping);
+    }
     /** The video the element covers, or null. */
     get video() {
         return this.isConnected ? this.findVideo() : null;
@@ -356,7 +365,8 @@ export class AkemiSubOverlay extends Base {
         this.watching.clear();
         this.sizeObserver?.disconnect();
         this.sizeObserver = null;
-        this.engine?.destroy();
+        if (this.engine)
+            this.stopping = this.engine.destroy();
         this.engine = null;
         this.engineVideo = null;
         this.loaded = null;

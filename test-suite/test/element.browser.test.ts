@@ -467,6 +467,18 @@ describe('<akemisub-overlay>', () => {
     expect((await missing).code).toBe('track-load-failed');
   });
 
+  it('says when the worker has ended after the element is removed', async () => {
+    const { overlay } = await wrapping((el) => {
+      el.setAttribute('src', blobUrl(SYNC_SCRIPT));
+      el.setAttribute('type', 'ass');
+    });
+    expect(workers.live).toBe(1);
+    overlay.remove();
+    await overlay.stopped;
+    expect(overlay.subtitleEngine).toBeNull();
+    expect(workers.live).toBe(0);
+  });
+
   it('stops on disconnect and starts again on reconnect', async () => {
     const { container, overlay, video } = await wrapping((el) => {
       el.setAttribute('src', blobUrl(SYNC_SCRIPT));

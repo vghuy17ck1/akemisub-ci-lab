@@ -32,12 +32,10 @@ beforeEach(async (context) => {
 
 afterEach(async () => {
   const mounted = players.splice(0);
-  // the overlay ends its engine before anything detaches the stream: WebKit can end the page when a
-  // stream is detached under a live engine and a new stream starts
+  // the overlay ends its engine and its worker before anything detaches the stream: WebKit can end
+  // the page when a stream is detached under a live worker and a new stream starts
   for (const player of mounted) player.overlay.remove();
-  for (const player of mounted) {
-    await expect.poll(() => player.overlay.subtitleEngine, { timeout: 5000 }).toBeNull();
-  }
+  for (const player of mounted) await player.overlay.stopped;
   for (const player of mounted) player.stop();
   for (const host of hosts.splice(0)) host.remove();
   // the video gives its decoder back

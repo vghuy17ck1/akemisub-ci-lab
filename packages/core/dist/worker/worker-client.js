@@ -19,6 +19,8 @@ export class WorkerClient {
     // after `destroy`, the worker gets this long to release its device before it is terminated
     static destroyTimeoutMs = 500;
     stopTimer;
+    stopped;
+    markStopped;
     rasterWorkers = [];
     fontWorkers = [];
     // one core stays for the page and one for the render worker
@@ -247,12 +249,18 @@ export class WorkerClient {
     async updateSettings(update) {
         await this.request((ref) => ({ type: 'settings', ref, update }));
     }
-    /** Stops the worker. Open requests reject with `aborted`. */
+    /** Stops the worker. Open requests reject with `aborted`. Resolves once the worker has ended. */
     destroy() {
+        if (this.stopped)
+            return this.stopped;
         if (this.closed)
-            return;
+            return Promise.resolve();
+        this.stopped = new Promise((resolve) => {
+            this.markStopped = resolve;
+        });
         this.send({ type: 'destroy' });
         this.close(undefined, true);
+        return this.stopped;
     }
     request(make, transfer) {
         if (this.closed) {
@@ -364,12 +372,14 @@ export class WorkerClient {
     terminateWorker() {
         clearTimeout(this.stopTimer);
         this.worker.terminate();
+        this.markStopped?.();
+        this.markStopped = undefined;
     }
     // `release` keeps the worker running until it reports its device released, or the timeout ends
     close(reason, release = false) {
         this.closed = true;
         if (release)
-            this.stopTimer = setTimeout(() => this.worker.terminate(), WorkerClient.destroyTimeoutMs);
+            this.stopTimer = setTimeout(() => this.terminateWorker(), WorkerClient.destroyTimeoutMs);
         else
             this.worker.terminate();
         for (const fontWorker of this.fontWorkers.splice(0))

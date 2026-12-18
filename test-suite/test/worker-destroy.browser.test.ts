@@ -4,7 +4,7 @@ import { type EngineOptions, SubtitleEngine, type WorkerLike } from '@akemisub/c
 import { afterEach, describe, expect, it } from 'vitest';
 import { PROTOCOL_VERSION } from '../../packages/core/dist/worker/protocol.js';
 import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
-import { loadSource } from '../src/video-fixture.ts';
+import { loadSource, tracker } from '../src/video-fixture.ts';
 
 const CHANNEL = 'worker-destroy';
 const WORKER_URL = new URL('../../packages/core/dist/worker/worker.js', import.meta.url).href;
@@ -109,6 +109,34 @@ describe.runIf(supported)('a worker that is told to destroy', () => {
     engine.destroy();
     await expect.poll(reported('gpu-destroy'), { timeout: 1000 }).toBe(true);
     expect(reports.filter((r) => r.startsWith('unhandled'))).toEqual([]);
+  });
+
+  it('resolves destroy() only after the worker has ended', async () => {
+    const container = document.createElement('div');
+    container.style.cssText = 'position:relative;width:320px;height:180px';
+    const video = document.createElement('video');
+    video.muted = true;
+    container.append(video);
+    document.body.append(container);
+    elements.push(container);
+    await loadSource(video);
+    const created = tracker.created;
+    const terminated = tracker.terminated;
+    const engine = await SubtitleEngine.create({
+      video,
+      container,
+      backend: 'canvas2d',
+      createWorker: tracker.create,
+      defaultFamily: 'Lato',
+    });
+    engines.push(engine);
+    expect(tracker.created).toBe(created + 1);
+    const done = engine.destroy();
+    expect(engine.destroy()).toBe(done);
+    // the worker answers 'destroyed' in a later task, so it is still running here
+    expect(tracker.terminated).toBe(terminated);
+    await done;
+    expect(tracker.terminated).toBe(terminated + 1);
   });
 
   it('answers destroyed and closes when destroy comes before the worker is ready', async () => {
