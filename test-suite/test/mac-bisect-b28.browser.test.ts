@@ -1,4 +1,4 @@
-// Lab only, for the probe-vjs branch. Variant b25, a cut of b19 (the video is paused and left alone for 300 ms before hls.destroy(), and the reads of currentTime and paused made by the product are counted per phase). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
+// Lab only, for the probe-vjs branch. Variant b28, a cut of b19 (the engine of each round stays alive until the three rounds are over). b19 is: the engine's container is detached from the document, so its canvas is not in layout; the video stays in the page and plays.
 // SubtitleEngine.create is called directly, with no <akemisub-overlay>, on the video of a plain
 // hls.js round. Three rounds in one page.
 import Hls from 'hls.js';
@@ -12,7 +12,7 @@ let trace = '';
 
 async function step(text: string): Promise<void> {
   trace += `${Math.round(performance.now() - start)} ms ${text}\n`;
-  await commands.writeFile('test-suite/results/mac-bisect-b25.txt', trace);
+  await commands.writeFile('test-suite/results/mac-bisect-b28.txt', trace);
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -34,32 +34,7 @@ function loaded(video: HTMLVideoElement): Promise<void> {
 
 const mac = /macos/.test(String(import.meta.env['VITE_LAB_LABEL']));
 
-
-// Reads of currentTime and paused that come from the core or element package are counted by the
-// phase of the round, found by the stack of the caller.
-const FROM_PRODUCT = /packages\/(core|element)\//;
-let phase = 'other';
-const reads = new Map<string, number>();
-const readsText = (): string =>
-  [...reads].map(([key, n]) => `${key} x${n}`).join(', ') || 'no product reads';
-
-function countReads(name: 'currentTime' | 'paused'): void {
-  const original = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, name) as PropertyDescriptor;
-  Object.defineProperty(HTMLMediaElement.prototype, name, {
-    ...original,
-    get(this: HTMLMediaElement) {
-      if (phase !== 'other' && FROM_PRODUCT.test(new Error().stack ?? '')) {
-        const key = `${name} in ${phase}`;
-        reads.set(key, (reads.get(key) ?? 0) + 1);
-      }
-      return (original.get as () => unknown).call(this);
-    },
-  });
-}
-if (mac) {
-  countReads('currentTime');
-  countReads('paused');
-}
+const kept: { destroy(): Promise<void> | void }[] = [];
 
 async function onePlayer(round: number): Promise<void> {
   // the video is in the page in both variants
@@ -87,20 +62,11 @@ async function onePlayer(round: number): Promise<void> {
   await video.play().catch(() => {});
   await sleep(800);
   await step(`round ${round}: played to ${video.currentTime.toFixed(2)}, active events ${engine.stats().activeEvents}`);
-  video.pause();
-  phase = 'wait';
-  await sleep(300);
-  phase = 'destroy';
+  kept.push(engine);
   hls.destroy();
-  phase = 'after';
-  await step(`round ${round}: paused 300 ms, then hls.destroy(); product reads so far: ${readsText()}`);
-  await engine.destroy();
   wrap.remove();
   releaseVideo(video);
-  cleanup();
-  await sleep(300);
-  phase = 'other';
-  await step(`round ${round}: torn down; product reads: ${readsText()}`);
+  await step(`round ${round}: hls.js destroyed and the video released, engines still alive: ${kept.length}`);
 }
 
 async function run(): Promise<void> {
@@ -112,9 +78,12 @@ async function run(): Promise<void> {
       throw error;
     }
   }
-  await step('end');
+  await step('rounds over');
+  for (const engine of kept) await engine.destroy();
+  cleanup();
+  await step('end, engines destroyed');
 }
 
-describe.runIf(mac && hlsSupported())('b25', () => {
+describe.runIf(mac && hlsSupported())('b28', () => {
   it('three rounds in one page', { timeout: 180_000 }, run);
 });
