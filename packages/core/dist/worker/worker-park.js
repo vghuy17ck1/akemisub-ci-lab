@@ -14,22 +14,41 @@ export function routeWorker(worker) {
     worker.addEventListener('messageerror', () => failed('the subtitle worker sent bad data'));
     return { worker, route };
 }
-/** A parked worker made by the same `key` (the `createWorker` function), or undefined. */
+/** A ready parked worker made by the same `key` (the `createWorker` function), or undefined. */
 export function takeParkedWorker(key) {
-    const at = parked.findIndex((p) => p.key === key);
+    const at = parked.findIndex((p) => p.ready && p.key === key);
     return at < 0 ? undefined : parked.splice(at, 1)[0];
 }
 /** Whether the park holds the worker, for the tests of the packages. */
 export function isParkedWorker(worker) {
     return parked.some((p) => p.worker === worker);
 }
-/** Keeps a worker that reset itself. Returns false, and keeps nothing, when two are parked. */
-export function parkWorker(key, routed) {
-    if (parked.length >= MAX_PARKED)
-        return false;
-    routed.route.message = undefined;
-    routed.route.failed = undefined;
-    parked.push({ key, ...routed });
+/**
+ * Keeps a worker. `ready` is false for one that has not answered `destroyed` yet: it counts toward
+ * the bound but is not given out until it answers. With two parked, the oldest ready worker is
+ * ended to make room. When none is ready, a ready worker takes the place of the oldest one, which
+ * may never answer, and a worker that is not ready is not kept (false).
+ */
+export function parkWorker(key, routed, ready) {
+    if (parked.length >= MAX_PARKED) {
+        let oldest = parked.findIndex((p) => p.ready);
+        if (oldest < 0 && ready)
+            oldest = 0;
+        if (oldest < 0)
+            return false;
+        parked.splice(oldest, 1)[0]?.worker.terminate();
+    }
+    const entry = { key, ...routed, ready };
+    entry.route.failed = undefined;
+    entry.route.message = ready
+        ? undefined
+        : (data) => {
+            if (data.type === 'destroyed') {
+                entry.ready = true;
+                entry.route.message = undefined;
+            }
+        };
+    parked.push(entry);
     return true;
 }
 /** Ends the parked workers. Ending a worker right after a stream detaches can end the page on WebKit. */

@@ -119,8 +119,9 @@ export declare class WorkerClient {
     updateSettings(update: WorkerSettingsUpdate): Promise<void>;
     /**
      * Stops the worker. Open requests reject with `aborted`. The worker releases its device and
-     * resets, and is then parked for the next client. Resolves once it is parked, or terminated: after
-     * 500 ms without its 'destroyed' reply, when `keep` is false, or when two workers are parked.
+     * resets, and is then parked for the next client. Resolves once it is parked: after its 'destroyed'
+     * reply, or after 500 ms, when it is parked as not ready. It is terminated when `keep` is false, or
+     * when two workers are parked and none is ready.
      */
     destroy(keep?: boolean): Promise<void>;
     private request;

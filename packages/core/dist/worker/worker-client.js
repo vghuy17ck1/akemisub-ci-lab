@@ -259,8 +259,9 @@ export class WorkerClient {
     }
     /**
      * Stops the worker. Open requests reject with `aborted`. The worker releases its device and
-     * resets, and is then parked for the next client. Resolves once it is parked, or terminated: after
-     * 500 ms without its 'destroyed' reply, when `keep` is false, or when two workers are parked.
+     * resets, and is then parked for the next client. Resolves once it is parked: after its 'destroyed'
+     * reply, or after 500 ms, when it is parked as not ready. It is terminated when `keep` is false, or
+     * when two workers are parked and none is ready.
      */
     destroy(keep = true) {
         if (this.stopped)
@@ -382,12 +383,13 @@ export class WorkerClient {
         this.close(error);
         this.options.onCrash?.(error);
     }
-    // `reset`: the worker answered `destroyed`, so it can take a new `init`
+    // `reset`: the worker answered `destroyed`, so it can take a new `init`. Without it the worker is
+    // parked all the same and given out once it answers, as ending it can end the page on WebKit.
     finishStop(reset) {
         if (!this.markStopped)
             return;
         clearTimeout(this.stopTimer);
-        if (!(reset && this.keep && parkWorker(this.key, this.routed)))
+        if (!(this.keep && parkWorker(this.key, this.routed, reset)))
             this.worker.terminate();
         this.markStopped();
         this.markStopped = undefined;

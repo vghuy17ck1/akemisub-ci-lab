@@ -416,14 +416,18 @@ describe.runIf(supported)('destroy', () => {
         super.disconnect();
       }
     };
+    // the cycles at which the engine had to make a new worker
+    const made: number[] = [];
     try {
       for (let i = 0; i < 50; i++) {
+        const before = tracker.created;
         const engine = await SubtitleEngine.create({
           video,
           container,
           createWorker: tracker.create,
           defaultFamily: 'Lato',
         });
+        if (tracker.created > before) made.push(i);
         await engine.setFonts({ fonts: [{ name: 'Lato', data: font }] });
         await engine.select(await engine.load({ text: SCRIPT }));
         await engine.destroy();
@@ -432,7 +436,7 @@ describe.runIf(supported)('destroy', () => {
       globalThis.ResizeObserver = OriginalObserver;
     }
     // every engine takes the worker of the one before
-    expect(tracker.created - createdBefore).toBe(1);
+    expect(tracker.created - createdBefore, `new workers at cycles ${made}`).toBe(1);
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
     expect(active.size).toBe(0);
     expect(
