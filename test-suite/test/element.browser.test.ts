@@ -24,6 +24,8 @@ import {
 } from '../src/video-fixture.ts';
 
 // The tests that play the video are skipped in WebKit when it never loads there. Other browsers fail.
+beforeEach(endParkedWorkers);
+
 beforeEach(async (context) => {
   workers = { made: 0, live: 0 };
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
@@ -32,10 +34,10 @@ beforeEach(async (context) => {
 const urls: string[] = [];
 const overlays: AkemiSubOverlay[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   for (const overlay of overlays.splice(0)) overlay.remove();
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
-  cleanup();
+  await cleanup();
 });
 
 defineAkemiSubOverlay();

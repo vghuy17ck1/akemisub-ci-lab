@@ -9,7 +9,7 @@ import {
   type SubtitleTrack,
   type WorkerLike,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { webgpuBroken } from '../src/gpu-features.ts';
 
 const SCRIPT = `[Script Info]
@@ -98,9 +98,10 @@ function lit(container: HTMLElement): number {
   return n;
 }
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

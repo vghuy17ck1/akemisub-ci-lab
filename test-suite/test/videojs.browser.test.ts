@@ -39,7 +39,7 @@ afterEach(async () => {
   // the video gives its decoder back
   for (const player of mounted) releaseVideo(video(player));
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
-  cleanup();
+  await cleanup();
 });
 
 function assFile(): string {

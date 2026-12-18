@@ -66,6 +66,7 @@ async function once(
   const video = document.createElement('video');
   Object.defineProperty(video, 'requestVideoFrameCallback', { value: undefined });
   const workers: Worker[] = [];
+  endParkedWorkers();
   const options: EngineOptions = {
     video,
     container,
@@ -90,7 +91,6 @@ async function once(
     return { createMs: t1 - t0, firstFrameMs: performance.now() - tLoad };
   } finally {
     engine.destroy();
-    endParkedWorkers();
     for (const w of workers) w.terminate();
     container.remove();
   }

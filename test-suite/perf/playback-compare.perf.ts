@@ -320,6 +320,7 @@ it('frames lost in playback, AkemiSub and JASSUB', async () => {
     import.meta as { env?: { VITE_PERF_SCRIPT?: string } }
   ).env?.VITE_PERF_SCRIPT?.toLowerCase();
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, { jassub?: unknown } & Record<string, unknown>> = {};
   for (const path of scripts.filter((p) => !only || p.toLowerCase().includes(only))) {
     const text =
@@ -351,7 +352,6 @@ it('frames lost in playback, AkemiSub and JASSUB', async () => {
       );
     }
   }
-  endParkedWorkers();
   for (const w of workers) w.terminate();
   await commands.writeFile(
     `test-suite/results/perf/playback-compare-${server.browser}${wasm ? '-wasm' : ''}${pooled ? '-pool' : ''}-${renderer === 'other' ? 'other' : `akemisub-${backends.join('-')}`}.json`,

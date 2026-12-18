@@ -6,7 +6,7 @@ import {
   SubtitleEngine,
   type WorkerLike,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PROTOCOL_VERSION } from '../../packages/core/dist/worker/protocol.js';
 import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource, tracker } from '../src/video-fixture.ts';
@@ -91,9 +91,10 @@ async function started(backend: NonNullable<EngineOptions['backend']>) {
 
 const reported = (what: string) => () => reports.includes(what);
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
   reports.length = 0;

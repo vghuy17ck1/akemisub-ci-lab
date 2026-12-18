@@ -19,6 +19,10 @@ export function takeParkedWorker(key) {
     const at = parked.findIndex((p) => p.key === key);
     return at < 0 ? undefined : parked.splice(at, 1)[0];
 }
+/** Whether the park holds the worker, for the tests of the packages. */
+export function isParkedWorker(worker) {
+    return parked.some((p) => p.worker === worker);
+}
 /** Keeps a worker that reset itself. Returns false, and keeps nothing, when two are parked. */
 export function parkWorker(key, routed) {
     if (parked.length >= MAX_PARKED)
@@ -28,10 +32,7 @@ export function parkWorker(key, routed) {
     parked.push({ key, ...routed });
     return true;
 }
-/**
- * Ends the parked workers. A page that is done with subtitles can call it. On WebKit do not call
- * it while a stream is being detached or attached.
- */
+/** Ends the parked workers. Ending a worker right after a stream detaches can end the page on WebKit. */
 export function endParkedWorkers() {
     for (const { worker } of parked.splice(0))
         worker.terminate();

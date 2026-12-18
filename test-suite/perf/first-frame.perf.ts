@@ -238,6 +238,7 @@ it('time to the first frame, AkemiSub and JASSUB', async () => {
     import.meta as { env?: { VITE_PERF_SCRIPT?: string } }
   ).env?.VITE_PERF_SCRIPT?.toLowerCase();
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts.filter((p) => !only || p.toLowerCase().includes(only))) {
     const text =
@@ -284,7 +285,6 @@ it('time to the first frame, AkemiSub and JASSUB', async () => {
       runs: { jassub, ours },
     };
   }
-  endParkedWorkers();
   for (const w of workers) w.terminate();
   await commands.writeFile(
     `test-suite/results/perf/first-frame-${server.browser}${backend === 'webgl2' ? '' : `-${backend}`}${wasm ? '-wasm' : ''}${bundled ? '-bundled' : ''}.json`,

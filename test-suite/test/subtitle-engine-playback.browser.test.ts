@@ -11,7 +11,7 @@ import {
   tokenizeAssTrack,
   UrlFontCatalog,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
   ReferenceRenderer,
@@ -53,9 +53,10 @@ async function lato(): Promise<Uint8Array> {
   return latoBytes;
 }
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });
@@ -432,7 +433,6 @@ describe.runIf(supported)('destroy', () => {
     }
     // every engine takes the worker of the one before
     expect(tracker.created - createdBefore).toBe(1);
-    endParkedWorkers();
     expect(container.querySelectorAll('canvas')).toHaveLength(0);
     expect(active.size).toBe(0);
     expect(

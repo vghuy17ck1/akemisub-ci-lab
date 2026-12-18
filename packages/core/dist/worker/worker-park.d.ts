@@ -13,10 +13,9 @@ export interface RoutedWorker {
 export declare function routeWorker(worker: WorkerLike): RoutedWorker;
 /** A parked worker made by the same `key` (the `createWorker` function), or undefined. */
 export declare function takeParkedWorker(key: unknown): RoutedWorker | undefined;
+/** Whether the park holds the worker, for the tests of the packages. */
+export declare function isParkedWorker(worker: WorkerLike): boolean;
 /** Keeps a worker that reset itself. Returns false, and keeps nothing, when two are parked. */
 export declare function parkWorker(key: unknown, routed: RoutedWorker): boolean;
-/**
- * Ends the parked workers. A page that is done with subtitles can call it. On WebKit do not call
- * it while a stream is being detached or attached.
- */
+/** Ends the parked workers. Ending a worker right after a stream detaches can end the page on WebKit. */
 export declare function endParkedWorkers(): void;

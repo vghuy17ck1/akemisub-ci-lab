@@ -7,7 +7,7 @@ import {
   SubtitleEngine,
   type WorkerLike,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readShown } from '../src/browser-engine.ts';
 import { webglInWorker, webgpuBroken, webgpuWorks } from '../src/gpu-features.ts';
 import { loadSource } from '../src/video-fixture.ts';
@@ -99,9 +99,10 @@ async function show(backend: NonNullable<EngineOptions['backend']>) {
   return { engine, errors, canvases: () => [...container.querySelectorAll('canvas')] };
 }
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of workers.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
   unhandled.length = 0;

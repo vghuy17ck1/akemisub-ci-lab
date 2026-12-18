@@ -7,7 +7,7 @@ import {
   NO_NEXT_MS,
   SubtitleEngine,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
   primeCanvases,
@@ -48,9 +48,10 @@ const tracker = new WorkerTracker();
 const engines: SubtitleEngine[] = [];
 const elements: HTMLElement[] = [];
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

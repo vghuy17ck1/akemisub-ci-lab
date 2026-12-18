@@ -190,6 +190,7 @@ it.runIf(server.browser === 'chromium')(
 
       // the pool, with each pass timed
       const workers: Worker[] = [];
+      endParkedWorkers();
       const inner = new WorkerRasterPool(
         POOL_SIZE,
         () => {
@@ -217,7 +218,6 @@ it.runIf(server.browser === 'chromium')(
         await pooled.render(t);
         frames.push({ ms: performance.now() - frameStart, jobs: pool.jobs });
       }
-      endParkedWorkers();
       for (const w of workers) w.terminate();
 
       const steady = frames.slice(SKIP);

@@ -41,6 +41,7 @@ it('frames skipped as busy per backend', async () => {
     })),
   );
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts) {
     const text = await commands.readFile(`test-suite/${path}`);
@@ -94,7 +95,6 @@ it('frames skipped as busy per backend', async () => {
       container.remove();
     }
   }
-  endParkedWorkers();
   for (const w of workers) w.terminate();
   await commands.writeFile(
     `test-suite/results/perf/gpu-busy-${server.browser}.json`,

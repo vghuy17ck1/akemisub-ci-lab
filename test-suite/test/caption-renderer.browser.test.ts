@@ -18,9 +18,9 @@ beforeEach(async (context) => {
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
 });
 
-afterEach(() => {
+afterEach(async () => {
   for (const renderer of renderers.splice(0)) renderer.destroy();
-  cleanup();
+  await cleanup();
 });
 
 const renderers: CaptionRenderer[] = [];

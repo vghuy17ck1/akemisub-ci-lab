@@ -7,7 +7,7 @@ import {
   SubtitleEngine,
   type VideoRect,
 } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { WorkerTracker } from '../src/browser-engine.ts';
 import { loadSource } from '../src/video-fixture.ts';
@@ -35,9 +35,10 @@ const tracker = new WorkerTracker();
 const elements: HTMLElement[] = [];
 const engines: SubtitleEngine[] = [];
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

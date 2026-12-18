@@ -44,6 +44,7 @@ it('GPU filters through the engine', async () => {
     })),
   );
   const workers: Worker[] = [];
+  endParkedWorkers();
   const results: Record<string, Record<string, unknown>> = {};
   for (const path of scripts) {
     const text = await commands.readFile(`test-suite/${path}`);
@@ -113,7 +114,6 @@ it('GPU filters through the engine', async () => {
       }
     }
   }
-  endParkedWorkers();
   for (const w of workers) w.terminate();
   await commands.writeFile(
     `test-suite/results/perf/gpu-filters-engine-${server.browser}.json`,

@@ -2,7 +2,7 @@
 // metric (spec 04 section 4): WebGPU and WebGL2 must be GOOD, WebGL1 and Canvas2D BAD.
 // Canvas2D draws the reference's own bytes, so it is checked for SAME.
 import { type BackendType, endParkedWorkers, FontManager, SubtitleEngine } from '@akemisub/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   gradeFrames,
   ReferenceRenderer,
@@ -58,9 +58,10 @@ async function lato(): Promise<Uint8Array> {
   return latoBytes;
 }
 
+beforeEach(endParkedWorkers);
+
 afterEach(() => {
   for (const e of engines.splice(0)) e.destroy();
-  endParkedWorkers();
   for (const w of tracker.all.splice(0)) w.terminate();
   for (const el of elements.splice(0)) el.remove();
 });

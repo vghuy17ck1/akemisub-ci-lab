@@ -24,6 +24,8 @@ import {
 const VTT = 'WEBVTT\n\n00:01.000 --> 00:02.000\nHello there\n';
 
 // The tests that play the video are skipped in WebKit when it never loads there. Other browsers fail.
+beforeEach(endParkedWorkers);
+
 beforeEach(async (context) => {
   live = 0;
   if (server.browser === 'webkit' && !(await canLoadTestVideo())) context.skip();
@@ -35,12 +37,12 @@ let stop: () => void = () => {};
 // workers started and not yet stopped, in the current test
 let live = 0;
 
-afterEach(() => {
+afterEach(async () => {
   stop();
   stop = () => {};
   for (const stop of stops.splice(0)) stop();
   for (const url of urls.splice(0)) URL.revokeObjectURL(url);
-  cleanup();
+  await cleanup();
 });
 
 function blobUrl(text: string): string {
