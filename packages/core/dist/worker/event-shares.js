@@ -98,9 +98,8 @@ export class EventShares {
         let longest = 0;
         for (let i = 0; i < count; i++) {
             const ev = list[i];
-            // frame-loop-ignore: a record for each event, once
             if (this.group[ev] === 0)
-                longest = Math.max(longest, this.track.events.getRecord(ev).Text.length);
+                longest = Math.max(longest, this.track.events.textOf(ev).length);
         }
         return longest;
     }
@@ -396,7 +395,7 @@ export class EventShares {
     // characters there are. Two texts with one hash share a group, which only moves a cost guess from
     // one to the other. The blocks are jumped over, so a long drawing costs little.
     key(ev) {
-        const text = this.track.events.getRecord(ev).Text;
+        const text = this.track.events.textOf(ev);
         let hash = 0x811c9dc5;
         let hashed = 0;
         let outside = 0;

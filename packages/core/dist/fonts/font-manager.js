@@ -166,6 +166,11 @@ export class FontManager {
             await this.addInput(input, 'app');
         this.invalidate();
     }
+    loadedFace(desc) {
+        const { family, bold, italic } = desc;
+        const record = this.selector.loaded(family, bold, italic);
+        return record && this.store.open(record);
+    }
     /**
      * The faces for a font description, as libass's font cache returns them. Undefined when nothing
      * matches; faces whose data is still loading are left out until it arrives.

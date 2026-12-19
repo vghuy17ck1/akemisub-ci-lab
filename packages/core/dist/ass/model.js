@@ -226,6 +226,10 @@ export class AssEventArena {
         this.effectId = new Int32Array(count);
         this.textId = new Int32Array(count);
     }
+    /** The text of an event, without building its record. */
+    textOf(index) {
+        return this.strings.get(this.textId[index]);
+    }
     getRecord(index, unsignedTime = false) {
         const startVal = this.start[index];
         const durationVal = this.duration[index];

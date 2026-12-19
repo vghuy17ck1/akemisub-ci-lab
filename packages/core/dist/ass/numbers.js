@@ -103,11 +103,11 @@ export function mystrtou32Modulo(str, startPos, base) {
     }
     return { ok: false, value: 0, nextPos: startPos };
 }
-const INT64_MAX = 9223372036854775807n;
-const INT64_MIN = -9223372036854775808n;
 const INT32_MAX = 0x7fffffff;
 const INT32_MIN = -0x80000000;
-function parseStrtoll(str, startPos, baseArg) {
+// Ported from libass/ass_utils.h:mystrtoi32: strtoll, then clamped to int32. Past int32 only the
+// sign matters, so a plain number that rounds large values gives the same result.
+export function mystrtoi32(str, startPos, baseArg) {
     const len = str.length;
     let p = startPos;
     while (p < len && isAssSpace(str.charCodeAt(p))) {
@@ -139,9 +139,7 @@ function parseStrtoll(str, startPos, baseArg) {
     const maxDecimal = Math.min(base, 10) + 0x30;
     const maxLower = base - 10 + 0x61;
     const maxUpper = base - 10 + 0x41;
-    const bigBase = BigInt(base);
-    let acc = 0n;
-    let overflow = false;
+    let acc = 0;
     while (p < len) {
         const c = str.charCodeAt(p);
         let digit;
@@ -157,42 +155,17 @@ function parseStrtoll(str, startPos, baseArg) {
         else {
             break;
         }
-        if (!overflow) {
-            acc = acc * bigBase + BigInt(digit);
-            if (neg ? -acc < INT64_MIN : acc > INT64_MAX) {
-                overflow = true;
-            }
-        }
+        acc = acc * base + digit;
         p++;
     }
     if (p === digitStart) {
         if (sawZeroPrefix) {
-            return { ok: true, value: 0n, nextPos: prefixStart + 1 };
+            return { ok: true, value: 0, nextPos: prefixStart + 1 };
         }
-        return { ok: false, value: 0n, nextPos: startPos };
-    }
-    if (overflow) {
-        return { ok: true, value: neg ? INT64_MIN : INT64_MAX, nextPos: p };
-    }
-    return { ok: true, value: neg ? -acc : acc, nextPos: p };
-}
-// Ported from libass/ass_utils.h:mystrtoi32.
-export function mystrtoi32(str, startPos, base) {
-    const res = parseStrtoll(str, startPos, base);
-    if (!res.ok) {
         return { ok: false, value: 0, nextPos: startPos };
     }
-    let clamped;
-    if (res.value > BigInt(INT32_MAX)) {
-        clamped = INT32_MAX;
-    }
-    else if (res.value < BigInt(INT32_MIN)) {
-        clamped = INT32_MIN;
-    }
-    else {
-        clamped = Number(res.value) | 0;
-    }
-    return { ok: true, value: clamped, nextPos: res.nextPos };
+    const value = neg ? Math.max(-acc, INT32_MIN) | 0 : Math.min(acc, INT32_MAX);
+    return { ok: true, value, nextPos: p };
 }
 // Ported from libass/ass.c:parse_int_header.
 export function parseIntHeader(str, startPos = 0) {
@@ -223,7 +196,7 @@ export function parseBool(str, startPos = 0) {
     if (assStrncasecmp(str, 'yes', 3, p) === 0) {
         return 1;
     }
-    return parseStrtoll(str, p, 10).value > 0n ? 1 : 0;
+    return mystrtoi32(str, p, 10).value > 0 ? 1 : 0;
 }
 function scanSignedInt32(str, startPos) {
     const len = str.length;

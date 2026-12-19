@@ -41,6 +41,9 @@ export declare class FontSelector {
      * is the event language, passed to the provider's fallback only.
      */
     select(family: string, bold: number, italic: number, codepoint: number, language?: string): FontSelection | undefined;
+    /** The face of `family` that is already in the database. No font lookup and no fallback. */
+    loaded(family: string, bold: number, italic: number): FontRecord | undefined;
+    private namesFor;
     private selectFamily;
     private findFont;
 }

@@ -74,6 +74,7 @@ export declare class CompositeEntry implements CacheEntry {
     pending: BitmapRefList | null;
     constructor(hash: number, f: FilterDesc, refs: Int32Array, pool?: BufferPool | null);
     private static lastMaskId;
+    private static hasBorder;
     /** An id for a mask that no other mask shares. @frameLoop */
     static newMaskId(): number;
 }
@@ -85,6 +86,9 @@ export declare class CompositeCache {
     /** Glyph pixels of the composites `get` built on the spot, since creation. */
     missArea: number;
     private readonly waiting;
+    private static readonly MAX_FREE_LISTS;
+    private readonly freeLists;
+    private freeCount;
     private readonly builder;
     hits: number;
     misses: number;
@@ -112,6 +116,8 @@ export declare class CompositeCache {
      * @frameLoop
      */
     resolve(bitmaps: BitmapCache, rst: Rasterizer): void;
+    /** Lets go of the bitmaps and keeps the arrays for another miss. @frameLoop */
+    private release;
     /** @frameLoop */
     private finish;
     /** @frameLoop */

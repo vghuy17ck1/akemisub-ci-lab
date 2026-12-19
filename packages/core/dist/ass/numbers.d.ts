@@ -8,7 +8,7 @@ export interface IntParseResult {
     readonly nextPos: number;
 }
 export declare function mystrtou32Modulo(str: string, startPos: number, base: number): IntParseResult;
-export declare function mystrtoi32(str: string, startPos: number, base: number): IntParseResult;
+export declare function mystrtoi32(str: string, startPos: number, baseArg: number): IntParseResult;
 export declare function parseIntHeader(str: string, startPos?: number): number;
 /** @frameLoop */
 export declare function assBswap32(x: number): number;

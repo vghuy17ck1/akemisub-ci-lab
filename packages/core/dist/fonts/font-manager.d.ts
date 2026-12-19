@@ -1,4 +1,4 @@
-import type { Woff2Kernel } from '@akemisub/text';
+import type { Face, Woff2Kernel } from '@akemisub/text';
 import type { AssEmbeddedFont } from '../ass/uuencode.js';
 import type { FontFallbackEvent, FontLoadFailedEvent, FontMissingEvent, FontWarningEvent, GlyphMissingEvent } from '../errors/events.js';
 import type { FontCatalog } from './font-catalog.js';
@@ -101,6 +101,7 @@ export declare class FontManager {
     borrowDefaultFont(from: FontManager): boolean;
     /** Adds app fonts (engine.setFonts). Failed fonts are reported and skipped. */
     addFonts(inputs: readonly FontInput[]): Promise<void>;
+    loadedFace(desc: FontDesc): Face | undefined;
     /**
      * The faces for a font description, as libass's font cache returns them. Undefined when nothing
      * matches; faces whose data is still loading are left out until it arrives.

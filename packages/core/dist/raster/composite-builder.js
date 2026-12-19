@@ -5,7 +5,6 @@ import { BitmapFilter } from './bitmap-filter.js';
 import { BlurGrowth, GaussianBlur, restoreBlur } from './blur.js';
 import { FILTER_BORDER_STYLE_3, FILTER_FILL_IN_BORDER, FILTER_FILL_IN_SHADOW, FILTER_GPU, FILTER_NONZERO_BORDER, FILTER_NONZERO_SHADOW, } from './filter.js';
 export class CompositeBuilder {
-    static EMPTY = new Bitmap();
     filter = new BitmapFilter();
     gaussian = new GaussianBlur();
     growth = new BlurGrowth();
@@ -50,7 +49,7 @@ export class CompositeBuilder {
         if (!blurredBm && (!(flags & FILTER_NONZERO_BORDER) || flags & FILTER_BORDER_STYLE_3)) {
             this.filter.synthBlur(bm, e.be, r2x, r2y);
         }
-        if (!blurredBmO)
+        if (!blurredBmO && bmO !== Bitmap.NONE)
             this.filter.synthBlur(bmO, e.be, r2x, r2y);
         if (!(flags & FILTER_FILL_IN_BORDER) && !(flags & FILTER_FILL_IN_SHADOW)) {
             this.filter.fix(bm, bmO);
@@ -68,8 +67,8 @@ export class CompositeBuilder {
             else {
                 const from = flags & FILTER_BORDER_STYLE_3 ? bmO : bm;
                 this.filter.copyShift(bmS, from, e.shadowX & 63, e.shadowY & 63);
-                if (flags & FILTER_BORDER_STYLE_3)
-                    bmO.copyFrom(CompositeBuilder.EMPTY);
+                if (flags & FILTER_BORDER_STYLE_3 && bmO !== Bitmap.NONE)
+                    bmO.copyFrom(Bitmap.NONE);
                 // '>>' rounds toward negative infinity and '&' gives the matching remainder
                 bmS.left += e.shadowX >> 6;
                 bmS.top += e.shadowY >> 6;
@@ -99,7 +98,7 @@ export class CompositeBuilder {
             }
             else if (flags & FILTER_BORDER_STYLE_3) {
                 CompositeBuilder.copySize(s, e.fbmO);
-                CompositeBuilder.copySize(e.fbmO, CompositeBuilder.EMPTY);
+                CompositeBuilder.copySize(e.fbmO, Bitmap.NONE);
             }
             else {
                 CompositeBuilder.copySize(s, e.fbm);
@@ -109,7 +108,7 @@ export class CompositeBuilder {
             s.top += e.shadowY >> 6;
         }
         else {
-            CompositeBuilder.copySize(s, CompositeBuilder.EMPTY);
+            CompositeBuilder.copySize(s, Bitmap.NONE);
         }
     }
     /**
@@ -131,6 +130,8 @@ export class CompositeBuilder {
     }
     /** @frameLoop */
     copyGeometry(dst, src, blur, r2x, r2y) {
+        if (dst === Bitmap.NONE)
+            return;
         CompositeBuilder.copySize(dst, src);
         if (!blur || src.w === 0 || src.h === 0)
             return;
@@ -142,6 +143,8 @@ export class CompositeBuilder {
     }
     /** Copies size and origin like `Bitmap.copyFrom` does, but not the pixels. @frameLoop */
     static copySize(dst, src) {
+        if (dst === Bitmap.NONE)
+            return;
         const empty = src.w === 0 && src.h === 0;
         dst.left = empty ? 0 : src.left;
         dst.top = empty ? 0 : src.top;
@@ -152,6 +155,8 @@ export class CompositeBuilder {
      * @frameLoop
      */
     combine(dst, bms, posX, posY, start, count, bord, blurSingle) {
+        if (dst === Bitmap.NONE)
+            return false;
         dst.w = 0;
         dst.h = 0;
         // rectangle_reset / rectangle_combine

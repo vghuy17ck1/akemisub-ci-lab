@@ -46,11 +46,18 @@ export class FontSelector {
             return { record: defaultFont, match: 'default-font' };
         return undefined;
     }
+    /** The face of `family` that is already in the database. No font lookup and no fallback. */
+    loaded(family, bold, italic) {
+        return this.findFont(this.namesFor(family), bold, italic, 0).record;
+    }
+    namesFor(family) {
+        const subs = this.options.provider?.substitutions?.(family);
+        return subs && subs.length > 0 ? subs : [family];
+    }
     // select_font
     selectFamily(family, bold, italic, codepoint) {
         const provider = this.options.provider;
-        const subs = provider?.substitutions?.(family);
-        const names = subs && subs.length > 0 ? subs : [family];
+        const names = this.namesFor(family);
         const found = this.findFont(names, bold, italic, codepoint);
         if (found.record || found.nameMatch || !provider?.matchFonts)
             return found.record;

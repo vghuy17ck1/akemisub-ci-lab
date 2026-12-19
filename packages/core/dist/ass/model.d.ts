@@ -158,6 +158,8 @@ export declare class AssEventArena {
     readonly textId: Int32Array;
     private readonly strings;
     constructor(count: number, strings: AssStringTable);
+    /** The text of an event, without building its record. */
+    textOf(index: number): string;
     getRecord(index: number, unsignedTime?: boolean): AssEventRecord;
     toArray(unsignedTime?: boolean): AssEventRecord[];
 }

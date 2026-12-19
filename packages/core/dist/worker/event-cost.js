@@ -9,6 +9,8 @@ export class EventCost {
         1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
     ];
     track;
+    // the styles do not change after parsing
+    styles = [];
     // output pixels per script unit
     scale;
     number = 0;
@@ -25,14 +27,18 @@ export class EventCost {
     // the boxes of the drawings in the text, as width and height before the tag scales
     boxes = new Float64Array(64);
     boxCount = 0;
+    /** Set by `estimate`: a \t of the event animates its scale, size, rotation or shear. */
+    animatesShape = false;
+    /** Set by `estimate`: the name of the last \fn, '' for the font of the style. */
+    fontName = '';
     constructor(track, height) {
         this.track = track;
         this.scale = height / track.info.resolvedPlayResY;
     }
     estimate(ev) {
-        const event = this.track.events.getRecord(ev);
-        const style = this.track.styles.getRecord(event.Style);
-        this.scan(event.Text);
+        const { events } = this.track;
+        const style = this.style(events.style[ev]);
+        this.scan(events.textOf(ev));
         const size = this.tagSize === NONE ? style.FontSize : this.tagSize;
         const scaleX = (this.tagScaleX === NONE ? style.ScaleX * 100 : this.tagScaleX) / 100;
         const scaleY = (this.tagScaleY === NONE ? style.ScaleY * 100 : this.tagScaleY) / 100;
@@ -59,6 +65,14 @@ export class EventCost {
             (0.8 * edge * border) / 1e3 +
             (blur > 0 ? (0.066 * area) / 1e4 : 0));
     }
+    style(index) {
+        let style = this.styles[index];
+        if (!style) {
+            style = this.track.styles.getRecord(index);
+            this.styles[index] = style;
+        }
+        return style;
+    }
     // One pass over the text: the tags that set sizes and borders, the characters that are drawn as
     // text and the numbers of the drawings. A "{" without a "}" after it ends the text.
     scan(text) {
@@ -72,6 +86,8 @@ export class EventCost {
         this.glyphs = 0;
         this.points = 0;
         this.boxCount = 0;
+        this.animatesShape = false;
+        this.fontName = '';
         // script units per drawing unit, 0 outside a drawing
         let drawing = 0;
         let at = 0;
@@ -97,8 +113,16 @@ export class EventCost {
     // The tags of the block `text[start, close)`. Returns the drawing scale after it.
     scanBlock(text, start, close, drawing) {
         let level = NONE;
+        // where the last \t ends
+        let animated = start;
         for (let at = text.indexOf('\\', start); at >= 0 && at < close; at = text.indexOf('\\', at + 1)) {
-            if (text.startsWith('fscx', at + 1))
+            if (text.startsWith('t(', at + 1))
+                animated = EventCost.closingAt(text, at + 3, close);
+            else if (at < animated && EventCost.isShapeTag(text, at + 1))
+                this.animatesShape = true;
+            if (text.startsWith('fn', at + 1))
+                this.fontName = EventCost.nameAt(text, at + 3, close);
+            else if (text.startsWith('fscx', at + 1))
                 this.tagScaleX = this.valueAt(text, at + 5, this.tagScaleX);
             else if (text.startsWith('fscy', at + 1))
                 this.tagScaleY = this.valueAt(text, at + 5, this.tagScaleY);
@@ -119,6 +143,34 @@ export class EventCost {
         if (level === NONE)
             return drawing;
         return level > 0 ? 2 ** (1 - level) : 0;
+    }
+    // Where the parenthesis opened before `at` closes, `end` when it does not.
+    static closingAt(text, at, end) {
+        let depth = 1;
+        for (let i = at; i < end; i++) {
+            const code = text.charCodeAt(i);
+            if (code === 40)
+                depth++;
+            else if (code === 41 && --depth === 0)
+                return i;
+        }
+        return end;
+    }
+    // \fsc, \fs with a size, \fr and \fax or \fay
+    static isShapeTag(text, at) {
+        if (text.startsWith('fsc', at) || text.startsWith('fr', at))
+            return true;
+        if (text.startsWith('fax', at) || text.startsWith('fay', at))
+            return true;
+        if (!text.startsWith('fs', at))
+            return false;
+        const next = text.charCodeAt(at + 2);
+        return EventCost.isDigit(next) || next === 43 || next === 45;
+    }
+    static nameAt(text, at, close) {
+        const next = text.indexOf('\\', at);
+        const name = text.slice(at, next >= 0 && next < close ? next : close).trim();
+        return name.startsWith('@') ? name.slice(1) : name;
     }
     // The number after a tag, or `previous` when there is none: digits, then "." and more digits.
     valueAt(text, at, previous) {

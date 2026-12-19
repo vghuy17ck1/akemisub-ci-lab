@@ -216,7 +216,8 @@ export declare class EventDispatcher {
     private keepsHelpers;
     /**
      * Work for when the worker has nothing to draw: predicts the cost of the track's frames in steps
-     * of `costSliceMs`, then, if some frame may be heavy and one has taken over `OBSERVE_MS`, loads
+     * of `costSliceMs`, then, if some frame may be heavy and either one has taken over `OBSERVE_MS`
+     * or the track animates complex outlines, loads
      * the helpers and warms each with the costliest frame predicted. True while a call right away has
      * more to do. Isolated pages have their helpers from the start, so they do none of it.
      */

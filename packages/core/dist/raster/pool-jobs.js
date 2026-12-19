@@ -1,3 +1,6 @@
+// Turns the composites of a frame that still wait for masks into jobs for a raster pool, and
+// stores the results. Glyph bitmaps stay in the layout thread's cache, the only glyph cache.
+import { Bitmap } from './bitmap.js';
 import { LineSet, PackedLineSet } from './line-set.js';
 import { JOB_REF_INTS, } from './raster-job.js';
 /** Misses in one frame that start a lazy pool: below this a job costs more than it saves. */
@@ -184,6 +187,8 @@ export function applyResult(composites, frame, j, result) {
     }
 }
 function setMask(bm, r) {
+    if (bm === Bitmap.NONE)
+        return;
     bm.left = r.left;
     bm.top = r.top;
     bm.w = r.w;

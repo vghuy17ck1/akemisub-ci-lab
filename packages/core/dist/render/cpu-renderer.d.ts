@@ -1,8 +1,9 @@
+import { type Face } from '@akemisub/text';
 import type { AssStyleRecord, AssTrack } from '../ass/model.js';
 import { type SlotEvents } from '../ass/slot-track.js';
 import { type StyleOverride, type StyleOverrideFlags, type UserStyle } from '../ass/tags/style-override.js';
 import type { ParseWarningEvent } from '../errors/events.js';
-import { type FontSet, type FontSets } from '../fonts/font-set.js';
+import { type FontDesc, type FontSet, type FontSets } from '../fonts/font-set.js';
 import { FontUseIndex } from '../fonts/index.js';
 import type { BlurKernel, DrawingKernel, FillKernel, MaskKernel, StrokeKernel } from '../kernels/kernel-types.js';
 import { BufferPool } from '../raster/buffer-pool.js';
@@ -235,6 +236,8 @@ export declare class CpuRenderer {
     setFeature(feature: RendererFeature, enable: boolean): void;
     /** Like ass_set_cache_limits. Takes effect when the caches are next cut. */
     setCacheLimits(glyphMax: number, bitmapMaxMegabytes: number): void;
+    /** @internal The face a font description selects when it is loaded. */
+    loadedFace(desc: FontDesc): Face | undefined;
     /** @internal With `parties` above 1, the caches are sized for one of that many renderers. */
     config(parties?: number): RendererConfig;
     /** @internal Takes the settings of another renderer. Caches are dropped. */

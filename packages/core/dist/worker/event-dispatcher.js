@@ -771,15 +771,16 @@ export class EventDispatcher {
     keepsHelpers(renderer) {
         const { pass } = this;
         return (this.idleLoad &&
-            this.observed &&
             pass !== null &&
             pass.renderer === renderer &&
             pass.done &&
-            !pass.light);
+            !pass.light &&
+            (this.observed || pass.animatesComplex));
     }
     /**
      * Work for when the worker has nothing to draw: predicts the cost of the track's frames in steps
-     * of `costSliceMs`, then, if some frame may be heavy and one has taken over `OBSERVE_MS`, loads
+     * of `costSliceMs`, then, if some frame may be heavy and either one has taken over `OBSERVE_MS`
+     * or the track animates complex outlines, loads
      * the helpers and warms each with the costliest frame predicted. True while a call right away has
      * more to do. Isolated pages have their helpers from the start, so they do none of it.
      */
@@ -793,7 +794,9 @@ export class EventDispatcher {
         }
         if (!pass.step(this.costSliceMs, EventDispatcher.WARM_CAP_MS))
             return true;
-        if (pass.light || !this.idleLoad || !this.observed || this.current !== renderer)
+        if (pass.light || !this.idleLoad || this.current !== renderer)
+            return false;
+        if (!this.observed && !pass.animatesComplex)
             return false;
         if (!this.wanted) {
             this.wanted = true;

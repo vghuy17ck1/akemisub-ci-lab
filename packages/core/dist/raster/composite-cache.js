@@ -1,7 +1,7 @@
 // Combined run bitmaps keyed like libass CompositeHashKey: the filter and the glyph bitmap refs.
 import { Bitmap } from './bitmap.js';
 import { CompositeBuilder } from './composite-builder.js';
-import { FILTER_GPU } from './filter.js';
+import { FILTER_GPU, FILTER_NONZERO_SHADOW } from './filter.js';
 import { CacheTable } from './lru.js';
 const DEFAULT_MAX_BYTES = (128 * 1024 * 1024) / 2; // COMPOSITE_CACHE_MAX_SIZE
 const ENTRY_OVERHEAD = 128;
@@ -90,9 +90,13 @@ export class CompositeEntry {
     /** The glyph bitmaps still to combine, while the entry waits for `CompositeCache.resolve`. */
     pending = null;
     constructor(hash, f, refs, pool = null) {
+        const gpu = (f.flags & FILTER_GPU) !== 0;
+        const bordered = CompositeEntry.hasBorder(refs);
+        const shadowed = (f.flags & FILTER_NONZERO_SHADOW) !== 0;
         this.bm = new Bitmap(4, pool);
-        this.bmO = new Bitmap(4, pool);
-        this.bmS = new Bitmap(4, pool);
+        this.bmO = bordered ? new Bitmap(4, pool) : Bitmap.NONE;
+        // the GPU makes the shadow of a GPU composite
+        this.bmS = shadowed && !gpu ? new Bitmap(4, pool) : Bitmap.NONE;
         this.hash = hash;
         this.flags = f.flags;
         this.be = f.be;
@@ -102,17 +106,21 @@ export class CompositeEntry {
         this.shadowY = f.shadowY;
         this.refs = refs;
         this.bm.id = ++CompositeEntry.lastMaskId;
-        this.bmO.id = ++CompositeEntry.lastMaskId;
-        this.bmS.id = ++CompositeEntry.lastMaskId;
-        this.gpu = (f.flags & FILTER_GPU) !== 0;
+        if (bordered)
+            this.bmO.id = ++CompositeEntry.lastMaskId;
+        if (this.bmS !== Bitmap.NONE)
+            this.bmS.id = ++CompositeEntry.lastMaskId;
+        this.gpu = gpu;
         if (this.gpu) {
             // the unfiltered masks above and the filtered ones below never share an id
             this.fbm = new Bitmap();
-            this.fbmO = new Bitmap();
-            this.fbmS = new Bitmap();
+            this.fbmO = bordered ? new Bitmap() : Bitmap.NONE;
+            this.fbmS = shadowed ? new Bitmap() : Bitmap.NONE;
             this.fbm.id = ++CompositeEntry.lastMaskId;
-            this.fbmO.id = ++CompositeEntry.lastMaskId;
-            this.fbmS.id = ++CompositeEntry.lastMaskId;
+            if (bordered)
+                this.fbmO.id = ++CompositeEntry.lastMaskId;
+            if (shadowed)
+                this.fbmS.id = ++CompositeEntry.lastMaskId;
         }
         else {
             this.fbm = this.bm;
@@ -121,6 +129,13 @@ export class CompositeEntry {
         }
     }
     static lastMaskId = 0;
+    // `refs` holds the border bitmap id of each ref, 0 for none
+    static hasBorder(refs) {
+        for (let i = 1; i < refs.length; i += REF_INTS)
+            if (refs[i] !== 0)
+                return true;
+        return false;
+    }
     /** An id for a mask that no other mask shares. @frameLoop */
     static newMaskId() {
         return ++CompositeEntry.lastMaskId;
@@ -134,6 +149,9 @@ export class CompositeCache {
     /** Glyph pixels of the composites `get` built on the spot, since creation. */
     missArea = 0;
     waiting = [];
+    static MAX_FREE_LISTS = 1024;
+    freeLists = [];
+    freeCount = 0;
     builder = new CompositeBuilder();
     hits = 0;
     misses = 0;
@@ -188,8 +206,15 @@ export class CompositeCache {
         // frame-loop-ignore: a miss allocates its entry once
         const e = new CompositeEntry(hash, f, key, this.pool);
         if (this.deferred) {
-            // frame-loop-ignore: a deferred miss copies its refs once
-            const own = new BitmapRefList();
+            let own;
+            if (this.freeCount > 0) {
+                own = this.freeLists[--this.freeCount];
+                this.freeLists[this.freeCount] = null;
+            }
+            else {
+                // frame-loop-ignore: made for the most misses waiting at once, then used again
+                own = new BitmapRefList();
+            }
             for (let i = 0; i < count; i++) {
                 const j = start + i;
                 own.add(refs.bm[j], refs.bmO[j], refs.posX[j], refs.posY[j], refs.posOX[j], refs.posOY[j]);
@@ -229,6 +254,8 @@ export class CompositeCache {
     }
     /** Stores masks made elsewhere (a raster worker) for a deferred entry. @frameLoop */
     settle(e) {
+        if (e.pending)
+            this.release(e.pending);
         e.pending = null;
         if (e.gpu)
             this.builder.setFilteredGeometry(e);
@@ -259,6 +286,17 @@ export class CompositeCache {
             this.settle(e);
         }
         waiting.length = 0;
+    }
+    /** Lets go of the bitmaps and keeps the arrays for another miss. @frameLoop */
+    release(list) {
+        if (this.freeCount >= CompositeCache.MAX_FREE_LISTS)
+            return;
+        for (let i = 0; i < list.length; i++) {
+            list.bm[i] = null;
+            list.bmO[i] = null;
+        }
+        list.length = 0;
+        this.freeLists[this.freeCount++] = list;
     }
     /** @frameLoop */
     finish(e) {

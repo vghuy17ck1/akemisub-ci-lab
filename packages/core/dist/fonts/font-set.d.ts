@@ -15,6 +15,8 @@ export interface FontDesc {
 /** What layout asks for fonts: a `FontManager`, or a helper's copy of its sets. */
 export interface FontSets {
     fontSet(desc: FontDesc): FontSet | undefined;
+    /** The face a description selects when its data is here. Loads and reports nothing. */
+    loadedFace?(desc: FontDesc): Face | undefined;
 }
 /** A mirrored set cannot answer: only the manager's own sets add faces. */
 export declare class FontNeededError extends Error {

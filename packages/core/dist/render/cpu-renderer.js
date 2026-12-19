@@ -1,6 +1,6 @@
 // The CPU path for one script: layout, masks, filters, clips and collisions, giving the image
 // list libass would return for a frame (ass_render_frame).
-import { loadAat, loadShaper, ShaperNotLoadedError } from '@akemisub/text';
+import { loadAat, loadShaper, ShaperNotLoadedError, } from '@akemisub/text';
 import { parseAss } from '../ass/index.js';
 import { fillSlots } from '../ass/slot-track.js';
 import { ASS_OVERRIDE_BIT_SELECTIVE_FONT_SCALE, buildOverrideStyles, resolveUserStyle, styleOverrideBits, } from '../ass/tags/style-override.js';
@@ -309,6 +309,10 @@ export class CpuRenderer {
         this.limits = limits;
         this.applyCacheLimits();
         this.configVersion++;
+    }
+    /** @internal The face a font description selects when it is loaded. */
+    loadedFace(desc) {
+        return this.ctx.fonts.loadedFace?.(desc);
     }
     /** @internal With `parties` above 1, the caches are sized for one of that many renderers. */
     config(parties = 1) {

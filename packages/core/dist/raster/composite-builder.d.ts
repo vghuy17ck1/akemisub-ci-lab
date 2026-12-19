@@ -15,7 +15,6 @@ export interface BuildRefs {
     readonly posOY: Int32Array;
 }
 export declare class CompositeBuilder {
-    private static readonly EMPTY;
     private readonly filter;
     private readonly gaussian;
     private readonly growth;

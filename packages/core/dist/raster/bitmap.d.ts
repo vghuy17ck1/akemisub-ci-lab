@@ -1,6 +1,8 @@
 import type { BufferPool } from './buffer-pool.js';
 /** Port of the Bitmap struct and ass_alloc_bitmap / ass_copy_bitmap in ass_bitmap.c. */
 export declare class Bitmap {
+    /** The mask of a composite that cannot have one. Shared, so it is not written. */
+    static readonly NONE: Bitmap;
     /** Unique per finished mask that is kept, 0 otherwise. Lets a GPU backend keep the upload. */
     id: number;
     left: number;

@@ -15,10 +15,14 @@ export declare class CostPass {
     light: boolean;
     /** Set when `done`: media time of the costliest frame that is a fit source for a warm draw, -1 for none. */
     warmMs: number;
+    /** True once an event animates the shape of a font with complex outlines, see `EventCost`. */
+    animatesComplex: boolean;
+    private readonly complex;
     constructor(renderer: CpuRenderer);
     /** Works for about `sliceMs`. True when the pass is done. */
     step(sliceMs: number, warmCapMs: number): boolean;
     private addEvent;
+    private isComplex;
     private growTo;
     private sweepFrame;
 }

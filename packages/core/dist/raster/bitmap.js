@@ -3,6 +3,8 @@ const INT_MAX = 0x7fffffff;
 const EMPTY = new Uint8Array(0);
 /** Port of the Bitmap struct and ass_alloc_bitmap / ass_copy_bitmap in ass_bitmap.c. */
 export class Bitmap {
+    /** The mask of a composite that cannot have one. Shared, so it is not written. */
+    static NONE = new Bitmap();
     /** Unique per finished mask that is kept, 0 otherwise. Lets a GPU backend keep the upload. */
     id = 0;
     left = 0;
